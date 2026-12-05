@@ -1,0 +1,181 @@
+// Boots the simulator and runs the frame loop.
+/* global Cesium */
+import { START, PHYSICS_HZ, startFromUrl } from './config.js';
+import { DEG, RAD } from './physics/mathUtils.js';
+import { createState, stepFlight, checkGroundContact } from './physics/flightModel.js';
+import { trimLevelFlight } from './physics/trim.js';
+import { createFixedStepper } from './physics/fixedStepper.js';
+import { copyPose, interpolatePose } from './physics/interpolate.js';
+import { cessna172 } from './aircraft/cessna172.js';
+import { loadAircraftModel } from './aircraft/aircraftModel.js';
+import { createKeyboard } from './input/keyboard.js';
+import { createGamepad } from './input/gamepad.js';
+import { createControls } from './input/controls.js';
+import { createChaseCamera } from './camera/chaseCamera.js';
+import { createViewer, setClock, clockDate } from './world/viewer.js';
+import { loadScenery, isTokenError } from './world/scenery.js';
+import { createGroundSampler } from './world/groundHeight.js';
+import { dateForSolarHour, solarHour } from './world/sun.js';
+import { savedToken, askForToken, forgetToken } from './ui/tokenDialog.js';
+import { createReadout, readoutValues } from './ui/readout.js';
+import { createControlsHelp } from './ui/controlsHelp.js';
+import { createSettingsBar, savedScenery, savedQuality } from './ui/settingsBar.js';
+import { showMessage, hideMessage, setStatus, showError } from './ui/messages.js';
+
+const KT = 0.514444;
+const FT = 0.3048;
+
+async function startScenery(viewer) {
+  const preferred = new URLSearchParams(location.search).get('scenery') || savedScenery();
+  Cesium.Ion.defaultAccessToken = savedToken() || await askForToken();
+  try {
+    return await loadScenery(viewer, { preferred, onStatus: setStatus });
+  } catch (error) {
+    if (!isTokenError(error)) throw error;
+    forgetToken();
+    await askForToken('Cesium ion rejected that token. Please paste it again.');
+    location.reload(); // start clean so nothing from the old token is reused
+    return new Promise(() => {});
+  }
+}
+
+async function main() {
+  if (typeof Cesium === 'undefined') throw new Error('CesiumJS did not download. Check your internet connection.');
+
+  const start = startFromUrl(location.search, START);
+  const aircraft = cessna172;
+  const viewer = createViewer('cesiumContainer');
+  viewer.scene.renderError.addEventListener((_, error) => showError(error?.message || String(error)));
+
+  const keyboard = createKeyboard(window);
+  const gamepad = createGamepad();
+  const controls = createControls(keyboard, gamepad, aircraft);
+  const chase = createChaseCamera(aircraft.chaseCamera);
+  const stepper = createFixedStepper(1 / PHYSICS_HZ);
+  const readout = createReadout(document.getElementById('readout'));
+  const help = createControlsHelp(document.getElementById('help'), gamepad);
+
+  const startHeight = start.altitudeFt * FT + start.geoidOffset;
+  const startGround = start.groundElevation === null ? null : start.groundElevation + start.geoidOffset;
+  let state, previous, paused = true, pose;
+
+  function reset() {
+    const speed = start.speedKt * KT;
+    const heading = start.headingDeg * DEG;
+    const trim = trimLevelFlight(aircraft, speed, start.altitudeFt * FT);
+    state = createState({ lat: start.lat * DEG, lon: start.lon * DEG, height: startHeight,
+      heading, pitch: trim.alpha, speed, rps: trim.rps });
+    controls.reset({ pitch: 0, roll: 0, yaw: 0, trim: trim.trim, throttle: trim.throttle, flapIndex: 0 });
+    previous = copyPose(state);
+    pose = copyPose(state);
+    stepper.reset();
+    chase.reset();
+    keyboard.release();
+    ground?.reset(startGround);
+  }
+
+  let ground = null;
+  reset();
+
+  const placeCamera = (dt) => {
+    const view = chase.update(pose, dt, ground?.height ?? null);
+    viewer.camera.setView({
+      destination: new Cesium.Cartesian3(...view.position),
+      orientation: {
+        direction: new Cesium.Cartesian3(...view.direction),
+        up: new Cesium.Cartesian3(...view.up),
+      },
+    });
+  };
+  placeCamera(0);
+
+  // Default to midday so the first flight is in daylight.
+  const setHour = (hour) => setClock(viewer, dateForSolarHour(new Date(), hour, pose.lon * RAD));
+  setHour(12);
+
+  let scenery = null;
+  const settings = createSettingsBar({ onHour: setHour, onQuality: (q) => scenery?.setQuality(q) });
+
+  showMessage('Loading…', 'Waiting for your token and the scenery.');
+  scenery = await startScenery(viewer);
+  scenery.setQuality(savedQuality());
+
+  showMessage('Loading…', 'Loading the aircraft.');
+  const model = await loadAircraftModel(viewer, aircraft);
+  ground = createGroundSampler(viewer, scenery, () => [model.primitive]);
+  ground.reset(startGround);
+
+  const ready = () => showMessage('Press Space to fly', `${start.name}, ${start.altitudeFt} ft. The scenery sharpens as it loads.`);
+  ready();
+
+  viewer.canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    chase.zoomBy(Math.exp(Math.sign(e.deltaY) * 0.12));
+  }, { passive: false });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) togglePause(); });
+
+  function togglePause() {
+    if (state.crashed) return;
+    paused = !paused;
+    keyboard.release();
+    if (paused) showMessage('Paused', 'Press Space to carry on.');
+    else hideMessage();
+  }
+
+  function handle(event) {
+    if (event === 'pause') togglePause();
+    if (event === 'reset') { reset(); paused = true; ready(); }
+    if (event === 'help') help.toggle();
+    if (event === 'stats') viewer.scene.debugShowFramesPerSecond = !viewer.scene.debugShowFramesPerSecond;
+  }
+
+  let last = performance.now();
+  let frameSeconds = 0;
+  let uiTimer = 0;
+
+  keyboard.read(0); // ignore anything pressed while loading
+  viewer.scene.preUpdate.addEventListener(() => {
+    const now = performance.now();
+    frameSeconds = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    const flying = !paused && !state.crashed;
+    controls.update(frameSeconds, flying).forEach(handle);
+
+    viewer.clock.shouldAnimate = !paused;
+    if (!paused && !state.crashed) {
+      const alpha = stepper.advance(frameSeconds, (dt) => {
+        previous = copyPose(state);
+        stepFlight(state, controls.state, aircraft, { windNED: [0, 0, 0], geoidOffset: start.geoidOffset }, dt);
+      });
+      pose = interpolatePose(previous, state, alpha);
+      if (checkGroundContact(state, ground.height, aircraft)) {
+        showMessage('Crashed', 'Press R to restart. Landings arrive in stage 2.');
+      }
+    }
+
+    model.update(pose, paused || state.crashed ? 0 : state.rps * 2 * Math.PI, frameSeconds);
+    placeCamera(frameSeconds);
+  });
+
+  viewer.scene.postRender.addEventListener(() => {
+    ground.update(pose, frameSeconds);
+    uiTimer -= frameSeconds;
+    if (uiTimer > 0) return;
+    uiTimer = 0.1;
+    readout.update(readoutValues(state, controls.state, aircraft, ground.height, start.geoidOffset),
+      !paused && !state.crashed && !!state.telemetry?.stallWarning);
+    help.update();
+    const date = clockDate(viewer);
+    settings.showHour(solarHour(date, pose.lon * RAD));
+    scenery.updateLighting(date, pose.lat * RAD, pose.lon * RAD);
+  });
+
+  // Handy for debugging from the browser console.
+  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery };
+}
+
+main().catch((error) => {
+  console.error(error);
+  showMessage('');
+  showError(error?.message || String(error));
+});

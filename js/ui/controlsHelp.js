@@ -1,0 +1,27 @@
+// On-screen list of controls.
+export const CONTROLS = [
+  ['↑ / ↓', 'Nose down / up'],
+  ['← / →', 'Roll left / right'],
+  ['A / D', 'Rudder left / right'],
+  ['W / S', 'Throttle up / down'],
+  ['F / V', 'Flaps down / up'],
+  ['[ / ]', 'Trim nose down / up'],
+  ['P or Space', 'Pause / fly'],
+  ['R', 'Restart'],
+  ['Mouse wheel', 'Camera distance'],
+  ['I', 'Frame rate'],
+  ['H', 'Show / hide this list'],
+];
+
+const PAD = 'Gamepad: left stick flies, right stick side-to-side is rudder, triggers are throttle, ' +
+  'bumpers are flaps, d-pad is trim, Start pauses, Back restarts.';
+
+export function createControlsHelp(panel, gamepad) {
+  const rows = CONTROLS.map(([key, action]) => `<dt>${key}</dt><dd>${action}</dd>`).join('');
+  panel.innerHTML = `<h2>Controls</h2><dl>${rows}</dl><p>${PAD}</p><pre></pre>`;
+  const status = panel.querySelector('pre');
+  return {
+    toggle() { panel.hidden = !panel.hidden; },
+    update() { if (!panel.hidden) status.textContent = gamepad.describe(); },
+  };
+}

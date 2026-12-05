@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flight Simulator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Widgets/widgets.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/';</script>
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Cesium.js"></script>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+
+  <dl id="readout" class="panel"></dl>
+  <aside id="help" class="panel"></aside>
+
+  <nav id="settings" class="panel">
+    <label>Time <input id="time" type="range" min="0" max="23.99" step="0.05" value="12"> <output id="time-label">12:00</output></label>
+    <label>Scenery
+      <select id="scenery">
+        <option value="google">Photorealistic 3D</option>
+        <option value="terrain">Satellite terrain</option>
+      </select>
+    </label>
+    <label>Quality
+      <select id="quality">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </label>
+    <button id="change-token" type="button">Change token</button>
+    <small id="scenery-status"></small>
+  </nav>
+
+  <div id="stall-warning" hidden>STALL</div>
+  <div id="message" class="panel" hidden><strong></strong><span></span></div>
+  <div id="error" class="panel" hidden></div>
+
+  <div id="token-dialog" hidden>
+    <form class="panel">
+      <h1>Cesium ion token</h1>
+      <p>Sign in at ion.cesium.com, open <b>Access Tokens</b>, and copy a token with the <b>assets:read</b> permission. It is saved only in this browser.</p>
+      <input type="password" autocomplete="off" spellcheck="false" placeholder="Paste your token">
+      <p class="error"></p>
+      <button type="submit">Save and load</button>
+    </form>
+  </div>
+
+  <script>
+    if (location.protocol === 'file:') {
+      const box = document.getElementById('error');
+      box.textContent = 'Opening this file straight from your computer will not work. Upload the whole folder to a web host, or run serve.py and visit http://localhost:8000';
+      box.hidden = false;
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

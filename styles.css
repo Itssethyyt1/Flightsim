@@ -1,0 +1,35 @@
+html, body, #cesiumContainer { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #000; }
+body { font: 13px/1.4 system-ui, sans-serif; color: #eef2f6; }
+[hidden] { display: none !important; }
+.panel { position: absolute; z-index: 10; box-sizing: border-box; margin: 0; background: rgba(10, 16, 24, 0.68); border-radius: 8px; padding: 10px 12px; }
+
+#readout { top: 10px; left: 10px; display: grid; grid-template-columns: auto auto; gap: 2px 14px; font-variant-numeric: tabular-nums; }
+#readout dt { opacity: 0.7; }
+#readout dd { margin: 0; text-align: right; min-width: 80px; font-weight: 600; }
+
+#help { top: 10px; right: 10px; width: 260px; max-height: calc(100% - 120px); overflow: auto; }
+#help h2 { margin: 0 0 6px; font-size: 13px; }
+#help dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+#help dt { font-weight: 600; white-space: nowrap; }
+#help dd { margin: 0; }
+#help p { opacity: 0.8; margin: 8px 0 0; }
+#help pre { white-space: pre-wrap; font-size: 11px; opacity: 0.7; margin: 8px 0 0; }
+
+/* Map credits always draw on top of the panels. */
+.cesium-viewer-bottom { z-index: 15; }
+
+/* Sits above the Cesium credits, which must stay visible. */
+#settings { left: 10px; bottom: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; max-width: calc(100% - 20px); }
+#settings input[type=range] { width: 180px; vertical-align: middle; }
+#settings small { opacity: 0.75; }
+
+#message, #error { left: 50%; top: 22%; transform: translateX(-50%); text-align: center; max-width: 80%; }
+#message strong { display: block; font-size: 22px; }
+#error { top: 38%; background: rgba(120, 20, 20, 0.92); z-index: 30; }
+#stall-warning { position: absolute; z-index: 10; left: 50%; bottom: 150px; transform: translateX(-50%); background: #d11; padding: 6px 22px; font-weight: 700; letter-spacing: 2px; border-radius: 4px; }
+
+#token-dialog { position: absolute; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.6); }
+#token-dialog form { top: 20%; left: 50%; transform: translateX(-50%); width: min(460px, 92%); background: #101a26; }
+#token-dialog h1 { font-size: 18px; margin: 0 0 8px; }
+#token-dialog input { width: 100%; box-sizing: border-box; padding: 8px; }
+#token-dialog .error { color: #ff8a80; min-height: 1.4em; }
