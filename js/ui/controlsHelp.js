@@ -1,4 +1,5 @@
 // On-screen list of controls.
+import { BUILD } from '../config.js';
 export const CONTROLS = [
   ['↑ / ↓', 'Nose down / up'],
   ['← / →', 'Roll left / right'],
@@ -18,7 +19,7 @@ const PAD = 'Gamepad: left stick flies, right stick side-to-side is rudder, trig
 
 export function createControlsHelp(panel, gamepad) {
   const rows = CONTROLS.map(([key, action]) => `<dt>${key}</dt><dd>${action}</dd>`).join('');
-  panel.innerHTML = `<h2>Controls</h2><dl>${rows}</dl><p>${PAD}</p><pre></pre>`;
+  panel.innerHTML = `<h2>Controls (version ${BUILD})</h2><dl>${rows}</dl><p>${PAD}</p><pre></pre>`;
   const status = panel.querySelector('pre');
   return {
     toggle() { panel.hidden = !panel.hidden; },

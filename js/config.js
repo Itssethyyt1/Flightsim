@@ -12,6 +12,9 @@ export const START = {
 
 export const PHYSICS_HZ = 120;
 
+// Shown in the controls panel, so you can tell which version your browser is running.
+export const BUILD = '1.1';
+
 export const QUALITY = {
   low:    { screenSpaceError: 32, resolution: 0.8, cacheMB: 384 },
   medium: { screenSpaceError: 20, resolution: 1.0, cacheMB: 512 },

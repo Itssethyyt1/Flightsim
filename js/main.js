@@ -102,7 +102,8 @@ async function main() {
 
   showMessage('Loading…', 'Loading the aircraft.');
   const model = await loadAircraftModel(viewer, aircraft);
-  ground = createGroundSampler(viewer, scenery, () => [model.primitive]);
+  document.getElementById('model-status').textContent = model.notice;
+  ground = createGroundSampler(viewer, scenery, () => (model.primitive ? [model.primitive] : []));
   ground.reset(startGround);
 
   const ready = () => showMessage('Press Space to fly', `${start.name}, ${start.altitudeFt} ft. The scenery sharpens as it loads.`);

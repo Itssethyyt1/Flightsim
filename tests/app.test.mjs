@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { loadWithFallback, describeFailure } from '../js/aircraft/modelFallback.js';
+import { STANDIN_GLB } from '../js/aircraft/standinData.js';
 import { createKeyboard } from '../js/input/keyboard.js';
 import { createGamepad, shapeAxis } from '../js/input/gamepad.js';
 import { createControls } from '../js/input/controls.js';
@@ -119,4 +122,24 @@ test('a custom start can be given in the address bar', () => {
   assert.equal(startFromUrl('').name, 'East of London Heathrow');
   const s = startFromUrl('?lat=36.06&lon=-112.1&alt=9000');
   assert.deepEqual([s.lat, s.lon, s.altitudeFt, s.groundElevation], [36.06, -112.1, 9000, null]);
+});
+
+test('a plane file that fails falls back to the built-in copy', async () => {
+  const load = async (url) => { if (url === 'missing.glb') throw new Error('Failed to load'); return { url }; };
+  const describe = (url, error) => describeFailure(url, error, async () => ({ ok: false, status: 404 }));
+  const result = await loadWithFallback([{ url: 'missing.glb' }, { url: STANDIN_GLB }], load, describe);
+  assert.equal(result.model.url, STANDIN_GLB);
+  assert.deepEqual(result.problems, ['HTTP 404']);
+  const none = await loadWithFallback([{ url: 'missing.glb' }], load, describe);
+  assert.equal(none.model, null);
+});
+
+test('a blocked request is reported as such', async () => {
+  const reason = await describeFailure('x.glb', new Error('no'), async () => { throw new TypeError('blocked'); });
+  assert.match(reason, /blocked/);
+});
+
+test('the built-in copy matches the stand-in file', () => {
+  const file = readFileSync(new URL('../models/c172-standin.glb', import.meta.url));
+  assert.ok(Buffer.from(STANDIN_GLB.split(',')[1], 'base64').equals(file));
 });

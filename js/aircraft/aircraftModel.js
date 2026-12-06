@@ -1,10 +1,22 @@
 // Loads the aircraft .glb file and moves it each frame.
 /* global Cesium */
 import { modelMatrixElements } from './modelMatrix.js';
+import { loadWithFallback } from './modelFallback.js';
+import { STANDIN_GLB } from './standinData.js';
+
+// Used if the aircraft's own file fails: the same stand-in, carried inside the code.
+const BUILT_IN = {
+  url: STANDIN_GLB, scale: 1, headingOffsetDeg: 0, offset: [0, 0, 0],
+  propellerNode: 'propeller', credit: '',
+};
 
 export async function loadAircraftModel(viewer, aircraft) {
-  const settings = aircraft.model;
-  const model = await Cesium.Model.fromGltfAsync({ url: settings.url });
+  const { model, settings, problems } = await loadWithFallback(
+    [aircraft.model, BUILT_IN], (url) => Cesium.Model.fromGltfAsync({ url }));
+
+  if (!model) {
+    return { primitive: null, update() {}, notice: `The plane could not be drawn (${problems.join('; ')}).` };
+  }
   viewer.scene.primitives.add(model);
   if (settings.credit) viewer.creditDisplay.addStaticCredit(new Cesium.Credit(settings.credit, true));
 
@@ -16,6 +28,7 @@ export async function loadAircraftModel(viewer, aircraft) {
 
   return {
     primitive: model,
+    notice: problems.length ? `Plane file did not load (${problems[0]}), so the built-in copy is shown.` : '',
     update(pose, rps, dt) {
       model.modelMatrix = new Cesium.Matrix4(...modelMatrixElements(pose, settings));
       if (propeller) {
