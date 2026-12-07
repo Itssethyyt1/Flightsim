@@ -2,7 +2,7 @@ name: Simulator tests
 
 on:
   push:
-    branches: [main, feature/flight-planner]
+    branches: [main, feature/flight-planner, feature/realistic-flight-systems]
   pull_request:
     branches: [main]
 
