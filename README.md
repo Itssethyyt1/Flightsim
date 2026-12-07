@@ -7,6 +7,7 @@ A browser-based flight simulator built with CesiumJS and Google Photorealistic 3
 - Cessna 172S six-degree-of-freedom flight model, running at a fixed 120 Hz.
 - Keyboard, gamepad and joystick controls.
 - Cessna flaps, trim, stall warning and propeller-engine simulation.
+- Approximate usable avgas capacity, live fuel burn, remaining fuel and endurance estimate; fuel starvation shuts the engine down.
 - Three-wheel landing gear with suspension forces, controlled touchdown checks, wheel braking and low-speed nose-wheel steering.
 - User-adjustable steady wind direction and speed (0–40 kt), including headwind and crosswind effects.
 - Primary flight display with artificial horizon, heading, indicated airspeed, altitude, vertical speed and load factor. Press **U** to toggle it.
@@ -59,7 +60,7 @@ Gamepad and joystick layouts are shown in the in-game controls panel.
 
 ## Development
 
-- `js/physics/`: flight dynamics, aerodynamics and engine models.
+- `js/physics/`: flight dynamics, aerodynamics, engine and fuel models.
 - `js/aircraft/`: aircraft data and 3D model loading.
 - `js/world/`: scenery, lighting, ground sampling and wind.
 - `js/input/`: keyboard and gamepad.
@@ -80,4 +81,4 @@ GitHub Actions runs the test suite on pushes and pull requests.
 4. Add airport/runway/taxiway data, parking stands and proper runway departure/arrival starts.
 5. Add variable weather, gusts, clouds, sound, autopilot and performance optimisation.
 
-The turbofan engine module and initial landing-gear model are foundations; features are only described as complete once they are integrated and tested.
+The turbofan engine module is a foundation; features are only described as complete once they are integrated and tested.
