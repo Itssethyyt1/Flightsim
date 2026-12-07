@@ -11,6 +11,7 @@ export const CONTROLS = [
   ['R', 'Restart'],
   ['Mouse wheel', 'Camera distance'],
   ['I', 'Frame rate'],
+  ['U', 'Show / hide flight display'],
   ['H', 'Show / hide this list'],
 ];
 
