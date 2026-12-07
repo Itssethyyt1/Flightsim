@@ -1,5 +1,12 @@
 html, body, #cesiumContainer { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #000; }
-body { font: 13px/1.4 system-ui, sans-serif; color: #eef2f6; }
+body { font: 13px/1.4 system-ui, sans-serif; color: #e6e8e2; }
+.panel { background: rgba(22,26,24,.94); border: 1px solid #505852; border-radius: 3px; box-shadow: none; }
+.flight-planner { background: rgba(22,26,24,.97); border: 1px solid #59615b; box-shadow: none; border-radius: 3px; }
+.flight-planner button, .route-card { border-radius: 2px; border-color: #626a63; background: #303733; }
+.route-card:hover, .route-card.selected { border-color: #b5c0b5; background: #414a43; }
+#flight-info { background: rgba(22,26,24,.97); border: 1px solid #59615b; border-radius: 3px; box-shadow: none; backdrop-filter: none; }
+#flight-info .flight-info-kicker { color: #c4d0b8; }
+#flight-hud { border-radius: 3px; border-color: #69716a; }
 [hidden] { display: none !important; }
 .panel { position: absolute; z-index: 10; box-sizing: border-box; margin: 0; background: rgba(10, 16, 24, 0.68); border-radius: 8px; padding: 10px 12px; }
 
