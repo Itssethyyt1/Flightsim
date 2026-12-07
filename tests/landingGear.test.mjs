@@ -65,3 +65,12 @@ test('nose-wheel steering is inactive at standstill', () => {
   const stopped = computeLandingGear(aircraft, state(1.22, 0, 0), 0, { yaw: 1 });
   assert.equal(stopped.momentBody[2], 0);
 });
+
+test('combined tyre braking force is capped at the aircraft stopping requirement', () => {
+  const moving = state(0.8, 30, 0);
+  const result = computeLandingGear(aircraft, moving, 0, { brake: 1 }, 1 / 120);
+  const requiredStopForce = aircraft.mass * 30 / (1 / 120);
+  assert.ok(result.frictionApplied <= requiredStopForce + 1e-6);
+  const wheelTotal = result.wheels.reduce((sum, wheel) => sum + wheel.frictionMagnitude, 0);
+  assert.ok(Math.abs(wheelTotal - result.frictionApplied) < 1e-6);
+});

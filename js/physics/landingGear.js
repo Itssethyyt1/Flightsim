@@ -1,6 +1,6 @@
 // Landing-gear contact and tyre forces. Coordinates: body x forward, y right, z down;
 // world velocities/forces use local north/east/down axes.
-import { clamp, cross, rotate, rotateInverse, scale, sub } from './mathUtils.js';
+import { clamp, cross, rotate, rotateInverse } from './mathUtils.js';
 
 export function computeLandingGear(aircraft, state, groundHeight, controls = {}, dt = 1 / 120) {
   const gear = aircraft.landingGear;
@@ -8,35 +8,45 @@ export function computeLandingGear(aircraft, state, groundHeight, controls = {},
     return { contact: false, forceNED: [0, 0, 0], momentBody: [0, 0, 0], wheels: [] };
   }
 
-  const wheels = [];
-  let forceNED = [0, 0, 0];
-  let momentBody = [0, 0, 0];
   const brake = clamp(controls.brake ?? 0, 0, 1);
   const horizontalSpeed = Math.hypot(state.velNED[0], state.velNED[1]);
+  const rolling = gear.rollingResistance ?? 0;
+  const braking = brake * (gear.brakingFriction ?? 0.75);
 
-  for (const leg of gear.legs) {
+  // First pass: calculate suspension loads and each tyre's friction capacity.
+  const contacts = gear.legs.map((leg) => {
     const offsetNED = rotate(state.quat, leg.position);
     const wheelHeight = state.height - offsetNED[2] - groundHeight;
     const compression = clamp(leg.wheelRadius - wheelHeight, 0, leg.maxCompression);
-    if (compression <= 0) {
-      wheels.push({ id: leg.id, contact: false, compression: 0, normalForce: 0 });
-      continue;
-    }
-
-    // NED down velocity is positive. Damping therefore increases support while
-    // descending and naturally unloads the wheel while the aircraft rebounds.
     const dampingForce = leg.damping * state.velNED[2];
-    const normalForce = clamp(leg.spring * compression + dampingForce, 0, leg.maxNormalForce);
-    const mu = leg.friction;
-    const rolling = gear.rollingResistance ?? 0;
-    const braking = brake * (gear.brakingFriction ?? 0.75);
-    const frictionLimit = normalForce * (mu + rolling + braking);
-    const requiredStopForce = horizontalSpeed > 1e-4
-      ? aircraft.mass * horizontalSpeed / Math.max(dt, 1e-4)
+    const normalForce = compression > 0
+      ? clamp(leg.spring * compression + dampingForce, 0, leg.maxNormalForce)
       : 0;
-    const frictionMagnitude = Math.min(frictionLimit, requiredStopForce);
-    const frictionN = horizontalSpeed > 1e-4 ? -state.velNED[0] / horizontalSpeed * frictionMagnitude : 0;
-    const frictionE = horizontalSpeed > 1e-4 ? -state.velNED[1] / horizontalSpeed * frictionMagnitude : 0;
+    const frictionLimit = normalForce * (leg.friction + rolling + braking);
+    return { leg, compression, normalForce, frictionLimit, offsetNED };
+  });
+
+  const totalFrictionLimit = contacts.reduce((sum, item) => sum + item.frictionLimit, 0);
+  const requiredStopForce = horizontalSpeed > 1e-4
+    ? aircraft.mass * horizontalSpeed / Math.max(dt, 1e-4)
+    : 0;
+  // Distribute the requested braking force across the wheels in proportion to
+  // their available grip. The combined tyres can never apply more than m*v/dt.
+  const totalFriction = Math.min(totalFrictionLimit, requiredStopForce);
+
+  let forceNED = [0, 0, 0];
+  let momentBody = [0, 0, 0];
+  const wheels = [];
+
+  for (const item of contacts) {
+    const { leg, compression, normalForce, frictionLimit } = item;
+    const frictionMagnitude = totalFrictionLimit > 0
+      ? totalFriction * frictionLimit / totalFrictionLimit
+      : 0;
+    const frictionN = horizontalSpeed > 1e-4
+      ? -state.velNED[0] / horizontalSpeed * frictionMagnitude : 0;
+    const frictionE = horizontalSpeed > 1e-4
+      ? -state.velNED[1] / horizontalSpeed * frictionMagnitude : 0;
     const wheelForce = [frictionN, frictionE, -normalForce];
 
     forceNED = [
@@ -45,12 +55,19 @@ export function computeLandingGear(aircraft, state, groundHeight, controls = {},
       forceNED[2] + wheelForce[2],
     ];
     const forceBody = rotateInverse(state.quat, wheelForce);
+    const wheelMoment = cross(leg.position, forceBody);
     momentBody = [
-      momentBody[0] + cross(leg.position, forceBody)[0],
-      momentBody[1] + cross(leg.position, forceBody)[1],
-      momentBody[2] + cross(leg.position, forceBody)[2],
+      momentBody[0] + wheelMoment[0],
+      momentBody[1] + wheelMoment[1],
+      momentBody[2] + wheelMoment[2],
     ];
-    wheels.push({ id: leg.id, contact: true, compression, normalForce, frictionMagnitude });
+    wheels.push({
+      id: leg.id,
+      contact: compression > 0,
+      compression,
+      normalForce,
+      frictionMagnitude,
+    });
   }
 
   const noseContact = wheels.some((wheel) => wheel.id === 'nose' && wheel.contact);
@@ -68,5 +85,7 @@ export function computeLandingGear(aircraft, state, groundHeight, controls = {},
     wheels,
     brake,
     horizontalSpeed,
+    frictionCapacity: totalFrictionLimit,
+    frictionApplied: totalFriction,
   };
 }
