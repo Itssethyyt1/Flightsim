@@ -53,6 +53,14 @@ export function computeLandingGear(aircraft, state, groundHeight, controls = {},
     wheels.push({ id: leg.id, contact: true, compression, normalForce, frictionMagnitude });
   }
 
+  const noseContact = wheels.some((wheel) => wheel.id === 'nose' && wheel.contact);
+  const steeringRange = clamp((20 - horizontalSpeed) / 5, 0, 1) *
+    clamp(horizontalSpeed / 2, 0, 1);
+  if (noseContact && steeringRange > 0) {
+    momentBody[2] += (gear.steeringMoment ?? 0) *
+      clamp(controls.yaw ?? 0, -1, 1) * steeringRange;
+  }
+
   return {
     contact: wheels.some((wheel) => wheel.contact),
     forceNED,
