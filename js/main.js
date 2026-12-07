@@ -26,6 +26,7 @@ import { createFlightInfo } from './ui/flightInfo.js';
 import { createNavigationMap } from './ui/navigationMap.js';
 import { createHud } from './ui/hud.js';
 import { createCockpitPanel } from './ui/cockpitPanel.js';
+import { createWalkingMode } from './camera/walkingMode.js';
 import { showMessage, hideMessage, setStatus, showError } from './ui/messages.js';
 
 const KT = 0.514444;
@@ -65,6 +66,13 @@ async function main() {
   const hud = createHud(document.getElementById('flight-hud'));
   const cockpitPanel = createCockpitPanel(document.getElementById('cockpit-panel'), aircraft);
   let cockpit = false;
+  const walkButton = document.getElementById('walk-enter');
+  const walkingMode = createWalkingMode(viewer, document.getElementById('walking-mode'), aircraft, () => {
+    walkButton.textContent = 'Walk around (E)';
+    walkButton.hidden = false;
+    placeCamera(0);
+    showMessage('Back in the aircraft', 'Press Space to continue flying.');
+  });
   const help = createControlsHelp(document.getElementById('help'), gamepad);
 
   const startHeight = start.altitudeFt * FT + start.geoidOffset;
@@ -178,6 +186,7 @@ async function main() {
   ready();
 
   document.getElementById('toggle-cockpit').addEventListener('click', () => handle('cockpit'));
+  walkButton.addEventListener('click', () => handle('walk'));
   viewer.canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (!cockpit) chase.zoomBy(Math.exp(Math.sign(e.deltaY) * 0.12));
@@ -198,7 +207,24 @@ async function main() {
     if (event === 'help') help.toggle();
     if (event === 'stats') viewer.scene.debugShowFramesPerSecond = !viewer.scene.debugShowFramesPerSecond;
     if (event === 'hud') hud.toggle();
-    if (event === 'cockpit') {
+    if (event === 'walk') {
+      if (walkingMode.active) walkingMode.leave();
+      else if (state.landed && Math.hypot(state.velNED[0], state.velNED[1]) < 1.5 && controls.state.throttle < 0.1) {
+        paused = true;
+        keyboard.release();
+        if (walkingMode.enter(pose)) {
+          walkButton.hidden = true;
+          hideMessage();
+          cockpitPanel.setVisible(false);
+          document.getElementById('readout').hidden = true;
+          document.getElementById('flight-hud').hidden = true;
+          document.getElementById('settings').hidden = true;
+          document.getElementById('flight-info').hidden = true;
+          if (model.primitive) model.primitive.show = true;
+        }
+      } else showMessage('Stop and park first', 'Land safely, hold B to brake, reduce throttle and wait until the aircraft is almost stationary.');
+    }
+    if (event === 'cockpit' && !walkingMode.active) {
       cockpit = !cockpit;
       if (model.primitive) model.primitive.show = !cockpit;
       cockpitPanel.setVisible(cockpit);
@@ -224,6 +250,8 @@ async function main() {
     last = now;
     const flying = !paused && !state.crashed;
     controls.update(frameSeconds, flying).forEach(handle);
+    walkButton.disabled = !state.landed || Math.hypot(state.velNED[0], state.velNED[1]) >= 1.5 || controls.state.throttle >= 0.1 || !!state.crashed;
+    if (walkingMode.active) walkingMode.update(frameSeconds);
 
     viewer.clock.shouldAnimate = !paused;
     if (!paused && !state.crashed) {
@@ -238,7 +266,7 @@ async function main() {
     }
 
     model.update(pose, paused || state.crashed ? 0 : state.rps * 2 * Math.PI, frameSeconds);
-    placeCamera(frameSeconds);
+    if (!walkingMode.active) placeCamera(frameSeconds);
   });
 
   viewer.scene.postRender.addEventListener(() => {
