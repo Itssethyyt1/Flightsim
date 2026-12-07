@@ -10,6 +10,7 @@ The `feature/realistic-flight-systems` branch is the next development step. It a
 - A separate turbofan engine simulation module with spool response, altitude/temperature effects, thrust and fuel-flow tracking.
 - Automated unit tests for the turbofan model.
 - A GitHub Pages deployment workflow, so changes merged to `main` publish automatically.
+- Initial Cessna landing-gear geometry plus a standalone suspension/tyre-force module (contact loads, damping, rolling resistance and braking friction). The model is not yet connected to the live flight loop.
 
 The turbofan module is currently a tested foundation, not yet connected to a selectable airliner. Aircraft-specific mass, aerodynamic data, engine performance decks, cockpit systems and handling still need implementation and validation before an airliner can be described as realistically flyable.
 
@@ -63,7 +64,7 @@ Gamepad and joystick layouts are shown in the in-game controls panel.
 - `js/ui/`: simulator panels.
 - `tests/`: automated tests.
 
-Run tests with Node.js 22 or newer:
+Run tests with Node.js 22 or newer. The GitHub Actions test workflow also runs on this development branch:
 
     npm test
 
