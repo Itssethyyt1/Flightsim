@@ -3,7 +3,7 @@ import { BUILD } from '../config.js';
 export const CONTROLS = [
   ['↑ / ↓', 'Nose down / up'],
   ['← / →', 'Roll left / right'],
-  ['A / D', 'Rudder left / right'],
+  ['A / D', 'Rudder / nose-wheel steering'],
   ['W / S', 'Throttle up / down'],
   ['B', 'Wheel brakes (on ground)'],
   ['F / V', 'Flaps down / up'],
