@@ -58,3 +58,16 @@ body { font: 13px/1.4 system-ui, sans-serif; color: #eef2f6; }
 .planner-toggle { position: absolute; z-index: 12; top: 10px; left: 50%; transform: translateX(-50%); border: 1px solid #426078; border-radius: 7px; padding: 9px 14px; color: white; background: #102b40; cursor: pointer; }
 .flight-planner:not(.collapsed) + .planner-toggle { display: none; }
 .flight-planner.collapsed { display: none; }
+
+/* Refreshed available-flight route board */
+.flight-planner { width: min(420px, calc(100% - 24px)); }
+.route-toolbar { display: flex; gap: 7px; }
+.route-toolbar input { flex: 1; min-width: 0; box-sizing: border-box; padding: 9px; border: 1px solid #40596c; border-radius: 6px; color: white; background: #0d1c29; }
+.route-list { display: grid; gap: 7px; margin-top: 10px; max-height: min(48vh, 390px); overflow-y: auto; }
+.route-card { display: grid; gap: 3px; width: 100%; padding: 10px; text-align: left; border: 1px solid #344c60; border-radius: 7px; color: #edf7ff; background: rgba(20, 43, 60, .9); cursor: pointer; }
+.route-card:hover, .route-card.selected { border-color: #42c8ed; background: rgba(26, 79, 103, .95); }
+.route-card-top { font-size: 15px; font-weight: 800; letter-spacing: .08em; }
+.route-cities { font-size: 12px; }
+.route-meta { color: #a8c5d7; font-size: 11px; }
+.no-routes { color: #b8c7d3; padding: 8px; }
+.selected-route { margin: 10px 0; padding: 9px; border-radius: 6px; background: rgba(36, 90, 119, .25); color: #d9f5ff; font-size: 12px; }
