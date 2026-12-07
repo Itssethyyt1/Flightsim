@@ -46,6 +46,7 @@ export function createKeyboard(target = null) {
         ...values,
         throttleRate: (held.has('KeyW') ? 0.5 : 0) - (held.has('KeyS') ? 0.5 : 0),
         trimRate: (held.has('BracketRight') ? 0.12 : 0) - (held.has('BracketLeft') ? 0.12 : 0),
+        brake: held.has('KeyB') ? 1 : 0,
         events,
       };
     },

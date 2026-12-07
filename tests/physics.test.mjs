@@ -123,11 +123,11 @@ test('a long stall in the frame rate is clamped', () => {
   assert.ok(steps <= 12);
 });
 
-test('touching the ground ends the flight', () => {
+test('a hard touchdown ends the flight', () => {
   const { state, controls } = trimmedStart({ height: 101 });
   assert.equal(checkGroundContact(state, null, cessna172), false);
   assert.equal(checkGroundContact(state, 50, cessna172), false);
-  assert.equal(checkGroundContact(state, 100, cessna172), true);
+  assert.equal(checkGroundContact(state, 100, cessna172), 'crash');
   const before = state.height;
   fly(state, controls, 1);
   assert.equal(state.height, before);

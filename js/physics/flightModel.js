@@ -5,6 +5,8 @@ import { atmosphere, G, RHO0 } from './atmosphere.js';
 import { movePosition } from './geodesy.js';
 import { computeAero } from './aerodynamics.js';
 import { stepPropEngine } from './propEngine.js';
+import { computeLandingGear } from './landingGear.js';
+import { eulerFromQuat } from './mathUtils.js';
 
 export const STILL_AIR = { windNED: [0, 0, 0] };
 
@@ -17,6 +19,7 @@ export function createState({ lat, lon, height, heading, pitch = 0, speed = 0, r
     rps,
     flapAngle: 0,
     crashed: null,
+    landed: false,
     telemetry: null,
   };
 }
@@ -51,15 +54,20 @@ export function stepFlight(state, controls, aircraft, env, dt) {
   state.rps = engine.rps;
 
   const bodyForce = [aero.force[0] + engine.thrust, aero.force[1], aero.force[2]];
-  const accel = add(scale(rotate(state.quat, bodyForce), 1 / mass), [0, 0, G]);
+  const gear = computeLandingGear(aircraft, state, env.groundHeight, controls, dt);
+  const accel = add(add(scale(rotate(state.quat, bodyForce), 1 / mass),
+    scale(gear.forceNED, 1 / mass)), [0, 0, G]);
 
   // Euler's rotation equations with a diagonal inertia tensor.
   const H = [inertia[0] * p, inertia[1] * q, inertia[2] * r];
-  const net = sub(aero.moment, cross(state.omega, H));
+  const net = sub(add(aero.moment, gear.momentBody), cross(state.omega, H));
   state.omega = state.omega.map((w, i) => w + (net[i] / inertia[i]) * dt);
 
   state.velNED = add(state.velNED, scale(accel, dt));
   movePosition(state, state.velNED, dt);
+  if (gear.contact && Number.isFinite(env.groundHeight)) {
+    state.height = Math.max(state.height, env.groundHeight + aircraft.geometry.groundClearance);
+  }
 
   const dq = quatMultiply(state.quat, [0, ...state.omega]);
   state.quat = quatNormalize(state.quat.map((v, i) => v + 0.5 * dq[i] * dt));
@@ -77,14 +85,37 @@ export function stepFlight(state, controls, aircraft, env, dt) {
     stalled: aero.stalled,
     stallWarning: aero.stallWarning,
     CL: aero.CL, CD: aero.CD,
+    gearContact: gear.contact,
+    brake: gear.brake,
   };
   return state;
 }
 
-// Stage 1 ground rule: touching the scenery ends the flight.
+// Resolve touchdown. A high sink rate, excessive speed or steep bank is a crash;
+// a controlled touchdown leaves the aircraft rolling on its landing gear.
 export function checkGroundContact(state, groundHeight, aircraft) {
   if (state.crashed || groundHeight == null) return false;
-  if (state.height - groundHeight > aircraft.geometry.groundClearance) return false;
-  state.crashed = 'You hit the ground';
-  return true;
+  const agl = state.height - groundHeight;
+  if (agl > aircraft.geometry.groundClearance + 0.25) {
+    state.landed = false;
+    return false;
+  }
+  if (agl > aircraft.geometry.groundClearance || state.landed) return false;
+
+  const sinkRate = Math.max(0, state.velNED[2]);
+  const groundSpeed = Math.hypot(state.velNED[0], state.velNED[1]);
+  const { roll } = eulerFromQuat(state.quat);
+  const hardTouchdown = sinkRate > (aircraft.landingGear?.maxTouchdownSinkRate ?? 3.2) ||
+    groundSpeed > (aircraft.landingGear?.maxLandingSpeed ?? 40) ||
+    Math.abs(roll) > (aircraft.landingGear?.maxTouchdownBank ?? 15 * Math.PI / 180);
+
+  if (hardTouchdown) {
+    state.crashed = 'Hard landing';
+    return 'crash';
+  }
+
+  state.landed = true;
+  state.height = groundHeight + aircraft.geometry.groundClearance;
+  state.velNED[2] = 0;
+  return 'landed';
 }

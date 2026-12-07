@@ -47,6 +47,7 @@ Then open http://localhost:8000.
 | Left / Right | Roll |
 | A / D | Rudder |
 | W / S | Throttle |
+| B | Wheel brakes (on ground) |
 | F / V | Flaps down / up |
 | ] / [ | Trim |
 | Space or P | Pause / fly |
@@ -73,7 +74,7 @@ Run tests with Node.js 22 or newer. The GitHub Actions test workflow also runs o
 
 ## Roadmap
 
-1. Complete and validate ground handling, takeoff, landing, brakes and gear contact.
+1. Validate ground handling, takeoff, landing, brakes and gear contact. Controlled touchdown and keyboard wheel braking are now implemented for the Cessna 172.
 2. Connect turbofan models to aircraft-specific flight dynamics and build a first flyable airliner.
 3. Expand the primary flight display into a full cockpit instrument suite, plus map and camera modes.
 4. Expand airport data, runways, airport surfaces and route operations.
