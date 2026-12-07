@@ -2,7 +2,7 @@ name: Simulator tests
 
 on:
   push:
-    branches: [main, feature/flight-planner, feature/realistic-flight-systems, feature/landing-operations, feature/taxi-steering, fix/landing-gear-braking]
+    branches: [main, feature/flight-planner, feature/realistic-flight-systems, feature/landing-operations, feature/taxi-steering, fix/landing-gear-braking, docs/current-simulator-status]
   pull_request:
     branches: [main]
 
