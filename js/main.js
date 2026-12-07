@@ -14,10 +14,10 @@ import { createControls } from './input/controls.js';
 import { createChaseCamera } from './camera/chaseCamera.js';
 import { cockpitCameraView } from './camera/cockpitCamera.js';
 import { createViewer, setClock, clockDate } from './world/viewer.js';
-import { loadScenery, isTokenError } from './world/scenery.js';
+import { loadScenery } from './world/scenery.js';
 import { createGroundSampler } from './world/groundHeight.js';
 import { dateForSolarHour, solarHour } from './world/sun.js';
-import { savedToken, askForToken, forgetToken } from './ui/tokenDialog.js';
+
 import { createReadout, readoutValues } from './ui/readout.js';
 import { createControlsHelp } from './ui/controlsHelp.js';
 import { createSettingsBar, savedScenery, savedQuality } from './ui/settingsBar.js';
@@ -33,17 +33,7 @@ const KT = 0.514444;
 const FT = 0.3048;
 
 async function startScenery(viewer) {
-  const preferred = new URLSearchParams(location.search).get('scenery') || savedScenery();
-  Cesium.Ion.defaultAccessToken = savedToken() || await askForToken();
-  try {
-    return await loadScenery(viewer, { preferred, onStatus: setStatus });
-  } catch (error) {
-    if (!isTokenError(error)) throw error;
-    forgetToken();
-    await askForToken('Cesium ion rejected that token. Please paste it again.');
-    location.reload(); // start clean so nothing from the old token is reused
-    return new Promise(() => {});
-  }
+  return loadScenery(viewer, { onStatus: setStatus });
 }
 
 async function main() {
@@ -121,7 +111,7 @@ async function main() {
     onWeather: (wind) => { windNED = wind; },
   });
 
-  showMessage('Loading…', 'Waiting for your token and the scenery.');
+  showMessage('Loading…', 'Loading the global map. No account or token needed.');
   scenery = await startScenery(viewer);
   scenery.setQuality(savedQuality());
 
