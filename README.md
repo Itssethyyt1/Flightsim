@@ -52,6 +52,14 @@ Then open **http://localhost:8000**.
 | Mouse wheel | Chase-camera distance |
 | I | Frame-rate counter |
 | U | Show / hide flight display |
+| C | Cockpit / external view |
+| E | Enter / leave walk-around after parking |
+| J | Open / close flight planner |
+| N | Show / hide navigation display |
+| M | Show / hide settings |
+| Q | Cycle graphics quality |
+| Page Up / Down | Time forward / back one hour |
+| , / . | Wind speed down / up |
 | H | Controls help |
 
 Gamepad and joystick layouts are shown in the in-game controls panel.

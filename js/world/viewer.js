@@ -2,7 +2,6 @@
 /* global Cesium */
 export function createViewer(container) {
   const viewer = new Cesium.Viewer(container, {
-    globe: true,
     baseLayer: false,
     terrainProvider: new Cesium.EllipsoidTerrainProvider(),
     baseLayerPicker: false,

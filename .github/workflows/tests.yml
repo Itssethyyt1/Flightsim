@@ -2,7 +2,7 @@ name: Simulator tests
 
 on:
   push:
-    branches: [main, feature/flight-planner, feature/realistic-flight-systems, feature/landing-operations, feature/taxi-steering, fix/landing-gear-braking, docs/current-simulator-status, feature/cessna-fuel-system, feature/c172-cockpit-view, feature/navigation-and-route-network, feature/first-person-walkaround, feature/token-free-world-map]
+    branches: [main, feature/flight-planner, feature/realistic-flight-systems, feature/landing-operations, feature/taxi-steering, fix/landing-gear-braking, docs/current-simulator-status, feature/cessna-fuel-system, feature/c172-cockpit-view, feature/navigation-and-route-network, feature/first-person-walkaround, feature/token-free-world-map, feature/keyboard-first-controls-and-cesium-fix]
   pull_request:
     branches: [main]
 

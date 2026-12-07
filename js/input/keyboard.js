@@ -10,6 +10,8 @@ const AXES = {
 const PRESSES = {
   KeyF: 'flapsDown', KeyV: 'flapsUp', KeyR: 'reset', KeyP: 'pause', Space: 'pause',
   KeyH: 'help', KeyI: 'stats', KeyU: 'hud', KeyC: 'cockpit', KeyE: 'walk',
+  KeyM: 'settings', KeyJ: 'routes', KeyN: 'navigation', KeyQ: 'quality',
+  PageUp: 'timeForward', PageDown: 'timeBack', Comma: 'windDown', Period: 'windUp',
 };
 
 export function createKeyboard(target = null) {
@@ -20,7 +22,7 @@ export function createKeyboard(target = null) {
   const down = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return;
-    if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault?.();
+    if (e.code.startsWith('Arrow') || ['Space', 'PageUp', 'PageDown'].includes(e.code)) e.preventDefault?.();
     if (!held.has(e.code) && PRESSES[e.code]) presses.push(PRESSES[e.code]);
     held.add(e.code);
   };

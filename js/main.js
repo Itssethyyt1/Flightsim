@@ -58,8 +58,6 @@ async function main() {
   let cockpit = false;
   const walkButton = document.getElementById('walk-enter');
   const walkingMode = createWalkingMode(viewer, document.getElementById('walking-mode'), aircraft, () => {
-    walkButton.textContent = 'Walk around (E)';
-    walkButton.hidden = false;
     placeCamera(0);
     showMessage('Back in the aircraft', 'Press Space to continue flying.');
   });
@@ -172,11 +170,9 @@ async function main() {
   ground = createGroundSampler(viewer, scenery, () => (model.primitive ? [model.primitive] : []));
   ground.reset(startGround);
 
-  const ready = () => showMessage('Press Space to fly', `${start.name}, ${start.altitudeFt} ft. The scenery sharpens as it loads.`);
+  const ready = () => showMessage('Press Space to fly', `${start.name}, ${start.altitudeFt} ft. Press H for keybinds.`);
   ready();
 
-  document.getElementById('toggle-cockpit').addEventListener('click', () => handle('cockpit'));
-  walkButton.addEventListener('click', () => handle('walk'));
   viewer.canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (!cockpit) chase.zoomBy(Math.exp(Math.sign(e.deltaY) * 0.12));
@@ -197,6 +193,20 @@ async function main() {
     if (event === 'help') help.toggle();
     if (event === 'stats') viewer.scene.debugShowFramesPerSecond = !viewer.scene.debugShowFramesPerSecond;
     if (event === 'hud') hud.toggle();
+    if (event === 'settings') {
+      const panel = document.getElementById('settings');
+      panel.hidden = !panel.hidden;
+    }
+    if (event === 'routes') flightPlanner.toggle();
+    if (event === 'navigation') {
+      const panel = document.getElementById('navigation-map');
+      panel.hidden = !panel.hidden;
+    }
+    if (event === 'quality') settings.cycleQuality();
+    if (event === 'timeForward') settings.adjustHour(1);
+    if (event === 'timeBack') settings.adjustHour(-1);
+    if (event === 'windUp') settings.adjustWind(1);
+    if (event === 'windDown') settings.adjustWind(-1);
     if (event === 'walk') {
       if (walkingMode.active) walkingMode.leave();
       else if (state.landed && Math.hypot(state.velNED[0], state.velNED[1]) < 1.5 && controls.state.throttle < 0.1) {
@@ -222,9 +232,6 @@ async function main() {
       document.getElementById('flight-hud').hidden = cockpit;
       document.getElementById('settings').hidden = cockpit;
       document.getElementById('flight-info').hidden = cockpit;
-      const cockpitButton = document.getElementById('toggle-cockpit');
-      cockpitButton.textContent = cockpit ? 'External view' : 'Cockpit view';
-      cockpitButton.setAttribute('aria-pressed', String(cockpit));
       placeCamera(0);
     }
   }

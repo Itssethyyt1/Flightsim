@@ -143,3 +143,18 @@ test('the built-in copy matches the stand-in file', () => {
   const file = readFileSync(new URL('../models/c172-standin.glb', import.meta.url));
   assert.ok(Buffer.from(STANDIN_GLB.split(',')[1], 'base64').equals(file));
 });
+
+
+test('keyboard-first simulator actions are mapped to their documented keys', () => {
+  const kb = createKeyboard();
+  const expected = [
+    ['KeyM', 'settings'], ['KeyJ', 'routes'], ['KeyN', 'navigation'],
+    ['KeyQ', 'quality'], ['PageUp', 'timeForward'], ['PageDown', 'timeBack'],
+    ['Comma', 'windDown'], ['Period', 'windUp'], ['KeyC', 'cockpit'], ['KeyE', 'walk'],
+  ];
+  for (const [code, action] of expected) {
+    kb.down(key(code));
+    assert.deepEqual(kb.read(0).events, [action], code);
+    kb.up(key(code));
+  }
+});
