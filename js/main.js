@@ -117,25 +117,43 @@ async function main() {
     b787: { name: 'Boeing 787', url: 'https://raw.githubusercontent.com/amvlab/aircraft-models/main/models/B787_nologo.glb', scale: 1, camera: { distance: 76, height: 19 } },
   };
   let modelLoadId = 0;
+  let modelName = 'Cessna 172S';
   aircraftPicker.addEventListener('change', async () => {
     const choice = visualAircraft[aircraftPicker.value] || visualAircraft.c172;
     const loadId = ++modelLoadId;
     modelStatus.textContent = `Loading ${choice.name} model…`;
-    if (model.primitive) viewer.scene.primitives.remove(model.primitive);
     const selectedModel = choice.url ? {
       ...aircraft,
       model: { url: choice.url, scale: choice.scale, headingOffsetDeg: 0, offset: [0, 0, 0], propellerNode: '', credit: `${choice.name} model by amvlab, CC BY 4.0 (visual model)` },
     } : aircraft;
-    const loaded = await loadAircraftModel(viewer, selectedModel);
-    if (loadId !== modelLoadId) {
-      if (loaded.primitive) viewer.scene.primitives.remove(loaded.primitive);
-      return;
+    try {
+      // Keep the current aircraft visible until the replacement (or its fallback) is ready.
+      const loaded = await loadAircraftModel(viewer, selectedModel);
+      if (loadId !== modelLoadId) {
+        if (loaded.primitive) viewer.scene.primitives.remove(loaded.primitive);
+        return;
+      }
+      if (!loaded.primitive) {
+        modelStatus.textContent = loaded.notice || `Could not load ${choice.name}; previous aircraft kept.`;
+        aircraftPicker.value = Object.keys(visualAircraft).find((key) => visualAircraft[key].name === modelName) || 'c172';
+        return;
+      }
+      const previousModel = model;
+      model = loaded;
+      modelName = choice.name;
+      if (previousModel.primitive) viewer.scene.primitives.remove(previousModel.primitive);
+      chase = createChaseCamera(choice.camera);
+      modelStatus.textContent = loaded.notice
+        ? `${choice.name}: ${loaded.notice}`
+        : choice.url
+          ? `${choice.name} model loaded. Flight physics still use the Cessna 172 model for now.`
+          : 'Cessna 172 flight model ready.';
+    } catch (error) {
+      if (loadId !== modelLoadId) return;
+      console.error('Aircraft selection failed', error);
+      modelStatus.textContent = `Could not load ${choice.name}; previous aircraft kept.`;
+      aircraftPicker.value = Object.keys(visualAircraft).find((key) => visualAircraft[key].name === modelName) || 'c172';
     }
-    model = loaded;
-    chase = createChaseCamera(choice.camera);
-    modelStatus.textContent = choice.url
-      ? `${choice.name} 3D model loaded. Flight physics still use the Cessna 172 model for now.`
-      : loaded.notice;
   });
   modelStatus.textContent = 'Cessna 172 flight model ready.';
   ground = createGroundSampler(viewer, scenery, () => (model.primitive ? [model.primitive] : []));
