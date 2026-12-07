@@ -248,6 +248,7 @@ async function main() {
     uiTimer = 0.1;
     hud.update(state);
     if (cockpit) cockpitPanel.update(state);
+    navigationMap.update(state);
     readout.update(readoutValues(state, controls.state, aircraft, ground.height, start.geoidOffset),
       !paused && !state.crashed && !!state.telemetry?.stallWarning);
     help.update();
