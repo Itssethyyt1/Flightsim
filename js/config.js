@@ -55,5 +55,7 @@ export function startFromUrl(search, base = START) {
     departureName: params.get('fromName') || '',
     arrivalName: params.get('toName') || '',
     passengers: Math.max(0, Math.min(500, Math.round(number('passengers', 0)))),
+    destinationLat: params.has('destLat') ? number('destLat', NaN) : null,
+    destinationLon: params.has('destLon') ? number('destLon', NaN) : null,
   };
 }
