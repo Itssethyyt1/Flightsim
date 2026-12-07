@@ -33,3 +33,28 @@ body { font: 13px/1.4 system-ui, sans-serif; color: #eef2f6; }
 #token-dialog h1 { font-size: 18px; margin: 0 0 8px; }
 #token-dialog input { width: 100%; box-sizing: border-box; padding: 8px; }
 #token-dialog .error { color: #ff8a80; min-height: 1.4em; }
+
+
+/* Flight planner */
+.flight-planner { top: 10px; left: 50%; transform: translateX(-50%); width: min(390px, calc(100% - 24px)); max-height: calc(100% - 100px); overflow-y: auto; background: rgba(8, 18, 29, .94); border: 1px solid rgba(130, 190, 220, .28); box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.flight-planner header, .planner-search, .planner-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.flight-planner header { margin-bottom: 14px; }
+.flight-planner header strong, .flight-planner header small { display: block; letter-spacing: .12em; }
+.flight-planner header small, .planner-note { color: #9db1c4; font-size: 10px; }
+.flight-planner button { border: 1px solid #426078; border-radius: 6px; padding: 8px 10px; color: #eef8ff; background: #17344a; cursor: pointer; }
+.flight-planner button:hover { background: #22516f; }
+.flight-planner button:disabled { opacity: .4; cursor: not-allowed; }
+.planner-close { font-size: 18px; line-height: 1; }
+.planner-field, .planner-route label { display: block; margin: 10px 0; color: #b9cbd9; font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+.planner-search input, .planner-route input { min-width: 0; width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #40596c; border-radius: 6px; color: white; background: #0d1c29; }
+.planner-search input { flex: 1; }
+.planner-route { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.planner-route input { display: block; margin-top: 5px; font-size: 11px; }
+.search-results { display: grid; gap: 5px; max-height: 160px; overflow: auto; }
+.search-result { text-align: left; display: grid; gap: 3px; }
+.search-result small { color: #a9bac8; font-weight: 400; }
+.planner-summary { margin: 10px 0; padding: 9px; border-radius: 6px; background: rgba(36, 90, 119, .25); color: #d9f5ff; }
+.planner-note { display: block; margin-top: 10px; line-height: 1.4; }
+.planner-toggle { position: absolute; z-index: 12; top: 10px; left: 50%; transform: translateX(-50%); border: 1px solid #426078; border-radius: 7px; padding: 9px 14px; color: white; background: #102b40; cursor: pointer; }
+.flight-planner:not(.collapsed) + .planner-toggle { display: none; }
+.flight-planner.collapsed { display: none; }
