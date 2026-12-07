@@ -17,6 +17,8 @@ export function readoutValues(state, controls, aircraft, groundHeight, geoidOffs
     'Throttle': `${(controls.throttle * 100).toFixed(0)} %`,
     'RPM': `${(Math.round(t.rpm / 10) * 10).toFixed(0)}`,
     'Flaps': `${aircraft.flaps.angles[controls.flapIndex]}°`,
+    'Ground status': state.landed ? 'LANDED' : t.gearContact ? 'GEAR CONTACT' : 'AIRBORNE',
+    'Wheel brakes': `${Math.round((controls.brake || 0) * 100)} %`,
     'Elevator trim': `${(controls.trim * 100).toFixed(0)}`,
     'Load': `${t.loadFactor.toFixed(1)} g`,
   };
