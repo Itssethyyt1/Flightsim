@@ -46,7 +46,34 @@ export function createSettingsBar({ onHour, onQuality, onWeather = () => {} }) {
     });
   }
 
+  const persistWind = () => {
+    write('flightsim.windDirection', windDirection.value);
+    write('flightsim.windSpeed', windSpeed.value);
+  };
+  const setWindSpeed = (value) => {
+    windSpeed.value = String(Math.max(0, Math.min(40, value)));
+    applyWind();
+    persistWind();
+  };
+  const setHour = (value) => {
+    const hour = (value + 24) % 24;
+    slider.value = String(hour);
+    label.textContent = formatHour(hour);
+    onHour(hour);
+  };
+  const setQuality = (value) => {
+    quality.value = value;
+    write('flightsim.quality', value);
+    onQuality(value);
+  };
+
   return {
+    adjustHour(delta) { setHour(Number(slider.value) + delta); },
+    adjustWind(delta) { setWindSpeed(Number(windSpeed.value) + delta); },
+    cycleQuality() {
+      const levels = ['low', 'medium', 'high'];
+      setQuality(levels[(levels.indexOf(quality.value) + 1) % levels.length]);
+    },
     showHour(hour) {
       if (dragging) return;
       slider.value = hour;
