@@ -175,6 +175,7 @@ async function main() {
   const ready = () => showMessage('Press Space to fly', `${start.name}, ${start.altitudeFt} ft. The scenery sharpens as it loads.`);
   ready();
 
+  document.getElementById('toggle-cockpit').addEventListener('click', () => handle('cockpit'));
   viewer.canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (!cockpit) chase.zoomBy(Math.exp(Math.sign(e.deltaY) * 0.12));
@@ -201,6 +202,11 @@ async function main() {
       cockpitPanel.setVisible(cockpit);
       document.getElementById('readout').hidden = cockpit;
       document.getElementById('flight-hud').hidden = cockpit;
+      document.getElementById('settings').hidden = cockpit;
+      document.getElementById('flight-info').hidden = cockpit;
+      const cockpitButton = document.getElementById('toggle-cockpit');
+      cockpitButton.textContent = cockpit ? 'External view' : 'Cockpit view';
+      cockpitButton.setAttribute('aria-pressed', String(cockpit));
       placeCamera(0);
     }
   }
