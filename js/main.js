@@ -23,6 +23,7 @@ import { createControlsHelp } from './ui/controlsHelp.js';
 import { createSettingsBar, savedScenery, savedQuality } from './ui/settingsBar.js';
 import { createFlightPlanner } from './ui/flightPlanner.js';
 import { createFlightInfo } from './ui/flightInfo.js';
+import { createNavigationMap } from './ui/navigationMap.js';
 import { createHud } from './ui/hud.js';
 import { createCockpitPanel } from './ui/cockpitPanel.js';
 import { showMessage, hideMessage, setStatus, showError } from './ui/messages.js';
@@ -52,6 +53,7 @@ async function main() {
   const viewer = createViewer('cesiumContainer');
   const flightPlanner = createFlightPlanner(viewer);
   const flightInfo = createFlightInfo(start);
+  const navigationMap = createNavigationMap(document.getElementById('navigation-map'), start);
   viewer.scene.renderError.addEventListener((_, error) => showError(error?.message || String(error)));
 
   const keyboard = createKeyboard(window);
