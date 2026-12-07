@@ -10,6 +10,17 @@ export const cessna172 = {
   inertia: [1285, 1825, 2667],   // roll, pitch, yaw (kg m^2)
   geometry: { S: 16.17, b: 11.0, c: 1.49, groundClearance: 1.25 },
 
+  landingGear: {
+    // Approximate three-wheel layout, metres from the aircraft reference point.
+    rollingResistance: 0.025,
+    brakingFriction: 0.75,
+    legs: [
+      { id: 'nose', position: [1.4, 0, 0.8], wheelRadius: 0.32, maxCompression: 0.18, spring: 80000, damping: 12000, maxNormalForce: 18000, friction: 0.65 },
+      { id: 'left-main', position: [-0.8, -1.1, 0.7], wheelRadius: 0.34, maxCompression: 0.2, spring: 90000, damping: 14000, maxNormalForce: 26000, friction: 0.7 },
+      { id: 'right-main', position: [-0.8, 1.1, 0.7], wheelRadius: 0.34, maxCompression: 0.2, spring: 90000, damping: 14000, maxNormalForce: 26000, friction: 0.7 },
+    ],
+  },
+
   aero: {
     CL0: 0.31, CLalpha: 5.1, CLmax: 1.58, CLmin: -1.0,
     CD0: 0.033, K: 0.0567, CDbeta: 0.17, CDidle: 0.012,

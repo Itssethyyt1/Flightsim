@@ -22,6 +22,7 @@ import { createControlsHelp } from './ui/controlsHelp.js';
 import { createSettingsBar, savedScenery, savedQuality } from './ui/settingsBar.js';
 import { createFlightPlanner } from './ui/flightPlanner.js';
 import { createFlightInfo } from './ui/flightInfo.js';
+import { createHud } from './ui/hud.js';
 import { showMessage, hideMessage, setStatus, showError } from './ui/messages.js';
 
 const KT = 0.514444;
@@ -57,6 +58,7 @@ async function main() {
   let chase = createChaseCamera(aircraft.chaseCamera);
   const stepper = createFixedStepper(1 / PHYSICS_HZ);
   const readout = createReadout(document.getElementById('readout'));
+  const hud = createHud(document.getElementById('flight-hud'));
   const help = createControlsHelp(document.getElementById('help'), gamepad);
 
   const startHeight = start.altitudeFt * FT + start.geoidOffset;
@@ -98,7 +100,12 @@ async function main() {
   setHour(12);
 
   let scenery = null;
-  const settings = createSettingsBar({ onHour: setHour, onQuality: (q) => scenery?.setQuality(q) });
+  let windNED = [0, 0, 0];
+  const settings = createSettingsBar({
+    onHour: setHour,
+    onQuality: (q) => scenery?.setQuality(q),
+    onWeather: (wind) => { windNED = wind; },
+  });
 
   showMessage('Loading…', 'Waiting for your token and the scenery.');
   scenery = await startScenery(viewer);
@@ -182,6 +189,7 @@ async function main() {
     if (event === 'reset') { reset(); paused = true; ready(); }
     if (event === 'help') help.toggle();
     if (event === 'stats') viewer.scene.debugShowFramesPerSecond = !viewer.scene.debugShowFramesPerSecond;
+    if (event === 'hud') hud.toggle();
   }
 
   let last = performance.now();
@@ -200,7 +208,7 @@ async function main() {
     if (!paused && !state.crashed) {
       const alpha = stepper.advance(frameSeconds, (dt) => {
         previous = copyPose(state);
-        stepFlight(state, controls.state, aircraft, { windNED: [0, 0, 0], geoidOffset: start.geoidOffset }, dt);
+        stepFlight(state, controls.state, aircraft, { windNED, geoidOffset: start.geoidOffset }, dt);
       });
       pose = interpolatePose(previous, state, alpha);
       if (checkGroundContact(state, ground.height, aircraft)) {
@@ -217,6 +225,7 @@ async function main() {
     uiTimer -= frameSeconds;
     if (uiTimer > 0) return;
     uiTimer = 0.1;
+    hud.update(state);
     readout.update(readoutValues(state, controls.state, aircraft, ground.height, start.geoidOffset),
       !paused && !state.crashed && !!state.telemetry?.stallWarning);
     help.update();

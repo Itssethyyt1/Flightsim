@@ -9,7 +9,7 @@ const AXES = {
 
 const PRESSES = {
   KeyF: 'flapsDown', KeyV: 'flapsUp', KeyR: 'reset', KeyP: 'pause', Space: 'pause',
-  KeyH: 'help', KeyI: 'stats',
+  KeyH: 'help', KeyI: 'stats', KeyU: 'hud',
 };
 
 export function createKeyboard(target = null) {

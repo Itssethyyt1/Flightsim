@@ -1,109 +1,82 @@
-# Flight Simulator: stage 1 (globe and Cessna 172)
+# Flight Simulator
 
-## Play in your browser
+A browser-based flight simulator built with CesiumJS.
 
-https://itssethyyt1.github.io/Flightsim/ (works once GitHub Pages is switched on: **Settings > Pages >
-Deploy from a branch > main > / (root) > Save**). Nothing to download. You need a keyboard or gamepad.
+## Current build
 
-## Before the first run (about 5 minutes, once)
+The main branch currently contains the globe/scenery, a Cessna 172 flight model, controls, route board and visual airliner selector. The selected airliner models are currently visual-only: they do not yet have their own jet flight dynamics.
 
-1. Create a free account at https://ion.cesium.com
-2. Open **Asset Depot** and make sure **Google Photorealistic 3D Tiles** is in **My Assets**
-   (add it if it is not).
-3. Open **Access Tokens** and copy your default token, or create one with the `assets:read` permission.
-4. Use a current Chrome, Edge or Firefox.
+The `feature/realistic-flight-systems` branch is the next development step. It adds:
+- A separate turbofan engine simulation module with spool response, altitude/temperature effects, thrust and fuel-flow tracking.
+- Automated unit tests for the turbofan model.
+- A GitHub Pages deployment workflow, so changes merged to `main` publish automatically.
+- Initial Cessna landing-gear geometry plus a standalone suspension/tyre-force module (contact loads, damping, rolling resistance and braking friction). The model is not yet connected to the live flight loop.
+- User-adjustable wind direction and speed (0–40 kt), saved in the browser and passed into the flight model, so crosswind and headwind affect air-relative flight.
+- A primary flight display overlay with an artificial horizon, heading, indicated airspeed, altitude, vertical speed and load factor. Press U to show or hide it.
 
-The free Community plan is for personal, non-commercial use and includes 1,000 Google 3D Tiles
-"root tile" requests a month. Each page load normally uses one.
+The turbofan module is currently a tested foundation, not yet connected to a selectable airliner. Aircraft-specific mass, aerodynamic data, engine performance decks, cockpit systems and handling still need implementation and validation before an airliner can be described as realistically flyable.
 
-## Run it on your own computer instead (optional, needs Python 3)
+## Play online
 
-Download the repository, open a terminal in its folder, then:
+https://itssethyyt1.github.io/Flightsim/
 
-    python3 serve.py        (Mac / Linux)
-    py serve.py             (Windows)
+The repository owner must enable GitHub Pages in **Settings > Pages**. The deployment workflow in this branch publishes the repository root after it is merged to `main`.
 
-Visit **http://localhost:8000**, paste your token, wait for **Press Space to fly**, press Space.
-Press Ctrl+C in the terminal to stop. You need an internet connection (CesiumJS and the map load online).
+## Scenery setup
 
-## Controls (also on screen, H hides them)
+1. Create a Cesium ion account at https://ion.cesium.com
+2. Add Google Photorealistic 3D Tiles to My Assets.
+3. Create/copy an access token with `assets:read` permission.
+4. Open the simulator in a current Chrome, Edge or Firefox browser and paste the token.
+
+The token is stored in the current browser's local storage. Do not share it or commit it to the repository.
+
+## Run locally
+
+Requires Python 3 and an internet connection:
+
+    py serve.py
+
+Then open http://localhost:8000.
+
+## Controls
 
 | Keys | Action |
 |---|---|
-| Down / Up arrow | Nose up / down |
-| Left / Right arrow | Roll |
+| Up / Down | Pitch |
+| Left / Right | Roll |
 | A / D | Rudder |
-| W / S | Throttle up / down |
+| W / S | Throttle |
 | F / V | Flaps down / up |
-| ] / [ | Trim nose up / down |
-| P or Space | Pause / fly |
+| ] / [ | Trim |
+| Space or P | Pause / fly |
 | R | Restart |
-| Mouse wheel | Camera distance |
+| Mouse wheel | Chase-camera distance |
 | I | Frame-rate counter |
+| U | Show / hide flight display |
+| H | Controls help |
 
-**Gamepad:** left stick flies, right stick sideways is rudder, triggers (or right stick up/down)
-are throttle, bumpers are flaps, d-pad is trim, Start pauses, Back restarts.
-**Joystick:** stick flies, twist is rudder, lever is throttle. Sticks differ a lot: the controls panel
-shows live axis numbers, and `GAMEPAD.joystick` in `js/config.js` sets which is which.
+Gamepad and joystick layouts are shown in the in-game controls panel.
 
-## What to check, and tell me about
+## Development
 
-1. Does the photorealistic London appear? The status line (bottom left) says which scenery is in use.
-2. Does the aircraft face the way it is flying, and does the sky change as you drag **Time**?
-3. Frame rate (press I) on Medium quality, high up and low down. Any regular stutter near the ground?
-4. Any "Crashed" message while clearly still in the air?
-5. How the controls feel: too twitchy, too sluggish, pitch the wrong way round?
-6. Any red error box. Copy its text to me.
+- `js/physics/`: flight dynamics and engine models.
+- `js/aircraft/`: aircraft data and model loading.
+- `js/world/`: Cesium scenery, lighting and ground sampling.
+- `js/input/`: keyboard and gamepad.
+- `js/ui/`: simulator panels.
+- `tests/`: automated tests.
 
-## Things to try
+Run tests with Node.js 22 or newer. The GitHub Actions test workflow also runs on this development branch:
 
-- **Stall:** close the throttle (hold S), hold the nose up. A STALL warning appears, then the nose drops.
-  Lower the nose and add power to recover.
-- **Elsewhere:** http://localhost:8000/?lat=36.06&lon=-112.14&alt=10000&hdg=90 (Grand Canyon).
-  `alt` is in feet. Airport selection comes in stage 4.
-- **Test without using Google quota:** add `?scenery=terrain` to the address.
+    npm test
 
-## Not in this stage
+## Roadmap
 
-- Landing, takeoff, taxiing and brakes: touching anything ends the flight (stage 2).
-- Full HUD, artificial horizon, mini-map, cockpit and orbit cameras (stage 3).
-- Airports, destinations, autopilot, time acceleration (stage 4).
-- Boeing 737, F-16, wind controls, clouds and sound (stage 5). Wind is already in the physics.
-  I put clouds with the other weather so they can be tuned for frame rate together.
+1. Complete and validate ground handling, takeoff, landing, brakes and gear contact.
+2. Connect turbofan models to aircraft-specific flight dynamics and build a first flyable airliner.
+3. Expand the primary flight display into a full cockpit instrument suite, plus map and camera modes.
+4. Expand airport data, runways, airport surfaces and route operations.
+5. Add weather, wind controls, clouds, sound, autopilot and performance optimisation.
 
-## Known limits
-
-- The altitude readout is corrected to sea level for London only. Far away it can be out by a few
-  hundred feet.
-- Night over Google scenery is a darkening of daytime photographs; there are no city lights.
-- No propeller torque or "left-turning tendency" yet; that belongs with the takeoff work in stage 2.
-
-## How well the Cessna matches the handbook
-
-Measured by scripted test flights (`node tests/report.mjs`):
-
-| | Handbook | Simulator |
-|---|---|---|
-| Max level speed, sea level | 126 kt | 127 kt |
-| Rate of climb, sea level | 730 ft/min | 710 ft/min |
-| Stall, flaps up | 53 kt | 53 kt |
-| Stall, full flaps | 48 kt | 47 kt |
-| Glide ratio | about 9:1 | 8.8:1 |
-| Static RPM | 2300-2400 | 2367 |
-
-Wing area, span, weight, power and speeds are Cessna 172S figures. Stability and control values are
-typical estimates tuned to match the table, not manufacturer data.
-
-## Folder guide
-
-    js/physics/    flight model (plain JavaScript, fixed 120 Hz step)
-    js/aircraft/   Cessna data and 3D model loading
-    js/world/      scenery, sun, ground height
-    js/input/      keyboard and gamepad
-    js/camera/     chase camera
-    js/ui/         panels and dialogs
-    js/config.js   start position, quality, gamepad layout
-    models/        3D models
-    tests/         automated tests: npm test  (needs Node 22+, not needed to play)
-
-Your token is kept in this browser's local storage only. "Change token" removes it.
+Features are only marked complete after they are implemented and tested.
