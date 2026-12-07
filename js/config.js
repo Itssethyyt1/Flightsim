@@ -42,12 +42,18 @@ export function startFromUrl(search, base = START) {
   const moved = params.has('lat') || params.has('lon');
   return {
     ...base,
-    name: moved ? 'Custom start' : base.name,
+    name: params.has('route') ? (params.get('from') || 'Departure') + ' → ' + (params.get('to') || 'Arrival') : (moved ? 'Custom start' : base.name),
     lat: number('lat', base.lat),
     lon: number('lon', base.lon),
     altitudeFt: number('alt', base.altitudeFt),
     headingDeg: number('hdg', base.headingDeg),
     geoidOffset: moved ? 0 : base.geoidOffset,
     groundElevation: moved ? null : base.groundElevation,
+    route: params.get('route') || '',
+    departureCode: params.get('from') || '',
+    arrivalCode: params.get('to') || '',
+    departureName: params.get('fromName') || '',
+    arrivalName: params.get('toName') || '',
+    passengers: Math.max(0, Math.min(500, Math.round(number('passengers', 0)))),
   };
 }

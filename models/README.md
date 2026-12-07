@@ -34,3 +34,16 @@ Boeing 737 and F-16 suggestions come with stage 5, when those aircraft are added
      set it to `''` if it spins oddly.
    - `credit`: for example `'Cessna model by NLM-Group, CC BY 4.0'` (shown with the map credits)
 3. Reload the page.
+
+
+## Additional airliner visual models
+
+The in-simulator **Aircraft model** selector can load logo-free A320, B737, A350, A380 and B787
+models from the open-source [amvlab aircraft-models project](https://github.com/amvlab/aircraft-models).
+Those assets are licensed CC BY 4.0; credit is displayed in the Cesium credits. They are loaded
+from the upstream repository, so an internet connection is required.
+
+**Important:** this is currently a visual-model selector only. The flight physics, take-off and
+landing behaviour still use the Cessna 172S model. Do not treat the airliner option as a completed
+airliner simulation; jet engines, airliner handling, cockpit systems and correct runway operations
+are separate development stages.
