@@ -12,6 +12,7 @@ const PRESSES = {
   KeyH: 'help', KeyI: 'stats', KeyU: 'hud', KeyC: 'cockpit', KeyE: 'walk',
   KeyM: 'settings', KeyJ: 'routes', KeyN: 'navigation', KeyQ: 'quality',
   PageUp: 'timeForward', PageDown: 'timeBack', Comma: 'windDown', Period: 'windUp',
+  KeyL: 'landingLights', KeyO: 'navigationLights', KeyK: 'beaconLights', Semicolon: 'strobeLights',
 };
 
 export function createKeyboard(target = null) {
