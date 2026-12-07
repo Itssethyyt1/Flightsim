@@ -80,4 +80,6 @@ Run tests with Node.js 22 or newer. The GitHub Actions test workflow also runs o
 4. Expand airport data, runways, airport surfaces and route operations.
 5. Add weather, wind controls, clouds, sound, autopilot and performance optimisation.
 
+Landing-gear tyre forces are now distributed across all contacting wheels, so total braking force is not accidentally multiplied by the number of wheels.
+
 Features are only marked complete after they are implemented and tested.
