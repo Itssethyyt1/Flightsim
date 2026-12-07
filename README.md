@@ -1,6 +1,6 @@
 # Flight Simulator
 
-A browser-based flight simulator built with CesiumJS and Google Photorealistic 3D Tiles.
+A browser-based flight simulator built with CesiumJS and a global, token-free OpenStreetMap-based topographic map.
 
 ## Current features
 
@@ -11,7 +11,8 @@ A browser-based flight simulator built with CesiumJS and Google Photorealistic 3
 - Three-wheel landing gear with suspension forces, controlled touchdown checks, wheel braking and low-speed nose-wheel steering.
 - User-adjustable steady wind direction and speed (0–40 kt), including headwind and crosswind effects.
 - Primary flight display with artificial horizon, heading, indicated airspeed, altitude, vertical speed and load factor. Press **U** to toggle it.
-- Chase camera, time-of-day lighting, scenery quality controls and terrain fallback.
+- Global topographic map imagery from OpenTopoMap, with OpenStreetMap data attribution; no Cesium ion account or access token is required. The current world surface uses an ellipsoid, so detailed elevation terrain and photorealistic 3D buildings are not yet included.
+- Chase camera, time-of-day lighting and scenery quality controls.
 - Worldwide route board covering 28 curated airports. Passenger counts are generated estimates, not live airline bookings.
 - A320, B737, A350, A380 and B787 appearance options. These are external 3D model swaps only; the aircraft still uses Cessna 172 flight physics and is not an independently flyable airliner.
 
@@ -19,16 +20,13 @@ A browser-based flight simulator built with CesiumJS and Google Photorealistic 3
 
 **https://itssethyyt1.github.io/Flightsim/**
 
-GitHub Pages deploys automatically when changes reach `main`. The first visit requires a Cesium ion access token.
+GitHub Pages deploys automatically when changes reach `main`. Open the site and fly: no sign-in, Cesium ion account or access token is needed.
 
-## Scenery setup
+## World map
 
-1. Create an account at https://ion.cesium.com
-2. Add Google Photorealistic 3D Tiles to My Assets.
-3. Create or copy an access token with `assets:read` permission.
-4. Open the simulator in a current Chrome, Edge or Firefox browser and paste the token.
+The simulator uses the global OpenTopoMap raster map layer, based on OpenStreetMap data. It loads directly in the browser and does not require a private API key. Map attribution is displayed on the globe. The map is available worldwide, subject to the public tile service's availability and usage policy.
 
-The token is stored in the current browser's local storage. Never share it or commit it to the repository.
+This is a topographic map layer, not Google-style photogrammetry. The current globe uses an ellipsoid surface; realistic elevation meshes, airport buildings and detailed 3D scenery are planned as separate open-data features.
 
 ## Run locally
 
