@@ -71,7 +71,7 @@ async function main() {
     const trim = trimLevelFlight(aircraft, speed, start.altitudeFt * FT);
     state = createState({ lat: start.lat * DEG, lon: start.lon * DEG, height: startHeight,
       heading, pitch: trim.alpha, speed, rps: trim.rps });
-    controls.reset({ pitch: 0, roll: 0, yaw: 0, trim: trim.trim, throttle: trim.throttle, flapIndex: 0 });
+    controls.reset({ pitch: 0, roll: 0, yaw: 0, trim: trim.trim, throttle: trim.throttle, flapIndex: 0, brake: 0 });
     previous = copyPose(state);
     pose = copyPose(state);
     stepper.reset();
