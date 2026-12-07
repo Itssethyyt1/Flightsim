@@ -45,7 +45,7 @@ Then open http://localhost:8000.
 |---|---|
 | Up / Down | Pitch |
 | Left / Right | Roll |
-| A / D | Rudder |
+| A / D | Rudder / nose-wheel steering |
 | W / S | Throttle |
 | B | Wheel brakes (on ground) |
 | F / V | Flaps down / up |
