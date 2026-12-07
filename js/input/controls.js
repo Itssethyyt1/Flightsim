@@ -2,7 +2,7 @@
 import { clamp } from '../physics/mathUtils.js';
 
 export function createControls(keyboard, gamepad, aircraft) {
-  const state = { pitch: 0, roll: 0, yaw: 0, trim: 0, throttle: 0, flapIndex: 0 };
+  const state = { pitch: 0, roll: 0, yaw: 0, trim: 0, throttle: 0, flapIndex: 0, brake: 0 };
 
   return {
     state,
@@ -16,6 +16,7 @@ export function createControls(keyboard, gamepad, aircraft) {
       state.pitch = clamp(k.pitch + g.pitch, -1, 1);
       state.roll = clamp(k.roll + g.roll, -1, 1);
       state.yaw = clamp(k.yaw + g.yaw, -1, 1);
+      state.brake = k.brake ?? 0;
       if (!flying) return events;
 
       state.throttle = clamp(g.throttle ?? state.throttle + (k.throttleRate + g.throttleRate) * dt, 0, 1);
