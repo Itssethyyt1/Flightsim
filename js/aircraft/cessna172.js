@@ -14,11 +14,12 @@ export const cessna172 = {
     // Approximate three-wheel layout, metres from the aircraft reference point.
     rollingResistance: 0.025,
     brakingFriction: 0.75,
+    steeringMoment: 1800, // N m at low taxi speeds
     maxTouchdownSinkRate: 3.2, // m/s
     maxLandingSpeed: 40, // m/s
     maxTouchdownBank: 15 * DEG,
     legs: [
-      { id: 'nose', position: [1.4, 0, 0.55], wheelRadius: 0.32, maxCompression: 0.18, spring: 80000, damping: 12000, maxNormalForce: 18000, friction: 0.65 },
+      { id: 'nose', position: [1.4, 0, 0.92], wheelRadius: 0.32, maxCompression: 0.18, spring: 80000, damping: 12000, maxNormalForce: 18000, friction: 0.65 },
       { id: 'left-main', position: [-0.8, -1.1, 0.9], wheelRadius: 0.34, maxCompression: 0.2, spring: 90000, damping: 14000, maxNormalForce: 26000, friction: 0.7 },
       { id: 'right-main', position: [-0.8, 1.1, 0.9], wheelRadius: 0.34, maxCompression: 0.2, spring: 90000, damping: 14000, maxNormalForce: 26000, friction: 0.7 },
     ],
