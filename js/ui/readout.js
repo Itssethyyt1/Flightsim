@@ -5,7 +5,7 @@ import { fuelLitres, fuelEnduranceMinutes } from '../physics/fuelSystem.js';
 const KT = 1.943844;
 const FT = 3.28084;
 
-export function readoutValues(state, controls, aircraft, groundHeight, geoidOffset) {
+export function readoutValues(state, controls, aircraft, groundHeight, geoidOffset, systems = {}) {
   const t = state.telemetry ?? { cas: 0, verticalSpeed: 0, rpm: 0, loadFactor: 1 };
   const { heading, pitch, roll } = eulerFromQuat(state.quat);
   const capacity = aircraft.fuel?.usableKg ?? 144;
@@ -27,6 +27,10 @@ export function readoutValues(state, controls, aircraft, groundHeight, geoidOffs
     'Flaps': `${aircraft.flaps.angles[controls.flapIndex]}°`,
     'Ground status': state.landed ? 'LANDED' : t.gearContact ? 'GEAR CONTACT' : 'AIRBORNE',
     'Wheel brakes': `${Math.round((controls.brake || 0) * 100)} %`,
+    'Landing light': systems.landing ? 'ON' : 'OFF',
+    'Navigation lights': systems.navigation ? 'ON' : 'OFF',
+    'Beacon': systems.beacon ? 'ON' : 'OFF',
+    'Strobes': systems.strobe ? 'ON' : 'OFF',
     'Elevator trim': `${(controls.trim * 100).toFixed(0)}`,
     'Load': `${t.loadFactor.toFixed(1)} g`,
   };
