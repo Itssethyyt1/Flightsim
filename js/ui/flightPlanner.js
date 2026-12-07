@@ -31,7 +31,7 @@ const AIRPORTS = [
 ];
 
 const ROUTE_PAIRS = [
-  ['BHX','AMS'], ['BHX','CDG'], ['BHX','DUB'], ['BHX','EDI'],
+  ['BHX','AMS'], ['BHX','CDG'], ['BHX','EDI'],
   ['MAN','AMS'], ['MAN','CDG'], ['MAN','EDI'], ['MAN','LHR'],
   ['LHR','AMS'], ['LHR','CDG'], ['LHR','FRA'], ['LHR','FCO'], ['LHR','MAD'],
   ['LHR','JFK'], ['LHR','DXB'], ['LHR','DOH'], ['LHR','SIN'], ['LHR','HND'],
