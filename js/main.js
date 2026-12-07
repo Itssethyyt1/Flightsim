@@ -98,7 +98,12 @@ async function main() {
   setHour(12);
 
   let scenery = null;
-  const settings = createSettingsBar({ onHour: setHour, onQuality: (q) => scenery?.setQuality(q) });
+  let windNED = [0, 0, 0];
+  const settings = createSettingsBar({
+    onHour: setHour,
+    onQuality: (q) => scenery?.setQuality(q),
+    onWeather: (wind) => { windNED = wind; },
+  });
 
   showMessage('Loading…', 'Waiting for your token and the scenery.');
   scenery = await startScenery(viewer);
@@ -200,7 +205,7 @@ async function main() {
     if (!paused && !state.crashed) {
       const alpha = stepper.advance(frameSeconds, (dt) => {
         previous = copyPose(state);
-        stepFlight(state, controls.state, aircraft, { windNED: [0, 0, 0], geoidOffset: start.geoidOffset }, dt);
+        stepFlight(state, controls.state, aircraft, { windNED, geoidOffset: start.geoidOffset }, dt);
       });
       pose = interpolatePose(previous, state, alpha);
       if (checkGroundContact(state, ground.height, aircraft)) {
