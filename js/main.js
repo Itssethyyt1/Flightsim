@@ -21,6 +21,7 @@ import { createReadout, readoutValues } from './ui/readout.js';
 import { createControlsHelp } from './ui/controlsHelp.js';
 import { createSettingsBar, savedScenery, savedQuality } from './ui/settingsBar.js';
 import { createFlightPlanner } from './ui/flightPlanner.js';
+import { createFlightInfo } from './ui/flightInfo.js';
 import { showMessage, hideMessage, setStatus, showError } from './ui/messages.js';
 
 const KT = 0.514444;
@@ -47,6 +48,7 @@ async function main() {
   const aircraft = cessna172;
   const viewer = createViewer('cesiumContainer');
   const flightPlanner = createFlightPlanner(viewer);
+  const flightInfo = createFlightInfo(start);
   viewer.scene.renderError.addEventListener((_, error) => showError(error?.message || String(error)));
 
   const keyboard = createKeyboard(window);
@@ -174,7 +176,7 @@ async function main() {
   });
 
   // Handy for debugging from the browser console.
-  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery, flightPlanner };
+  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery, flightPlanner, flightInfo };
 }
 
 main().catch((error) => {
