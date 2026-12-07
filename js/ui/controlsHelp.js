@@ -5,6 +5,7 @@ export const CONTROLS = [
   ['← / →', 'Roll left / right'],
   ['A / D', 'Rudder left / right'],
   ['W / S', 'Throttle up / down'],
+  ['B', 'Wheel brakes (on ground)'],
   ['F / V', 'Flaps down / up'],
   ['[ / ]', 'Trim nose down / up'],
   ['P or Space', 'Pause / fly'],
