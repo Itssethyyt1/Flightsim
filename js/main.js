@@ -19,6 +19,7 @@ import { createGroundSampler } from './world/groundHeight.js';
 import { dateForSolarHour, solarHour } from './world/sun.js';
 
 import { createReadout, readoutValues } from './ui/readout.js';
+import { createAircraftSystems } from './aircraft/aircraftSystems.js';
 import { createControlsHelp } from './ui/controlsHelp.js';
 import { createSettingsBar, savedScenery, savedQuality } from './ui/settingsBar.js';
 import { createFlightPlanner } from './ui/flightPlanner.js';
@@ -56,6 +57,7 @@ async function main() {
   const hud = createHud(document.getElementById('flight-hud'));
   const cockpitPanel = createCockpitPanel(document.getElementById('cockpit-panel'), aircraft);
   let cockpit = false;
+  const aircraftSystems = createAircraftSystems();
   const walkButton = document.getElementById('walk-enter');
   const walkingMode = createWalkingMode(viewer, document.getElementById('walking-mode'), aircraft, () => {
     placeCamera(0);
@@ -74,6 +76,7 @@ async function main() {
     state = createState({ lat: start.lat * DEG, lon: start.lon * DEG, height: startHeight,
       heading, pitch: trim.alpha, speed, rps: trim.rps });
     controls.reset({ pitch: 0, roll: 0, yaw: 0, trim: trim.trim, throttle: trim.throttle, flapIndex: 0, brake: 0 });
+    aircraftSystems.reset();
     previous = copyPose(state);
     pose = copyPose(state);
     stepper.reset();
@@ -207,6 +210,10 @@ async function main() {
     if (event === 'timeBack') settings.adjustHour(-1);
     if (event === 'windUp') settings.adjustWind(1);
     if (event === 'windDown') settings.adjustWind(-1);
+    if (event === 'landingLights') aircraftSystems.toggle('landing');
+    if (event === 'navigationLights') aircraftSystems.toggle('navigation');
+    if (event === 'beaconLights') aircraftSystems.toggle('beacon');
+    if (event === 'strobeLights') aircraftSystems.toggle('strobe');
     if (event === 'walk') {
       if (walkingMode.active) walkingMode.leave();
       else if (state.landed && Math.hypot(state.velNED[0], state.velNED[1]) < 1.5 && controls.state.throttle < 0.1) {
@@ -274,7 +281,7 @@ async function main() {
     hud.update(state);
     if (cockpit) cockpitPanel.update(state);
     navigationMap.update(state);
-    readout.update(readoutValues(state, controls.state, aircraft, ground.height, start.geoidOffset),
+    readout.update(readoutValues(state, controls.state, aircraft, ground.height, start.geoidOffset, aircraftSystems.state),
       !paused && !state.crashed && !!state.telemetry?.stallWarning);
     help.update();
     const date = clockDate(viewer);
@@ -283,7 +290,7 @@ async function main() {
   });
 
   // Handy for debugging from the browser console.
-  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery, flightPlanner, flightInfo, get cockpit() { return cockpit; }, get aircraftModel() { return model; } };
+  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery, flightPlanner, flightInfo, get cockpit() { return cockpit; }, get aircraftModel() { return model; }, aircraftSystems };
 }
 
 main().catch((error) => {
