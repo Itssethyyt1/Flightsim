@@ -6,17 +6,22 @@ import { DEG } from '../physics/mathUtils.js';
 
 export const cessna172 = {
   name: 'Cessna 172S Skyhawk',
-  mass: 1156.7,                  // kg
-  inertia: [1285, 1825, 2667],   // roll, pitch, yaw (kg m^2)
+  mass: 1156.7,
+  inertia: [1285, 1825, 2667],
   geometry: { S: 16.17, b: 11.0, c: 1.49, groundClearance: 1.24 },
+  fuel: {
+    usableKg: 144,
+    densityKgL: 0.72,
+    idleFlowKgS: 0.0015,
+    maxFlowKgS: 0.0072,
+  },
 
   landingGear: {
-    // Approximate three-wheel layout, metres from the aircraft reference point.
     rollingResistance: 0.025,
     brakingFriction: 0.75,
-    steeringMoment: 1800, // N m at low taxi speeds
-    maxTouchdownSinkRate: 3.2, // m/s
-    maxLandingSpeed: 40, // m/s
+    steeringMoment: 1800,
+    maxTouchdownSinkRate: 3.2,
+    maxLandingSpeed: 40,
     maxTouchdownBank: 15 * DEG,
     legs: [
       { id: 'nose', position: [1.4, 0, 0.92], wheelRadius: 0.32, maxCompression: 0.18, spring: 80000, damping: 12000, maxNormalForce: 18000, friction: 0.65 },
@@ -47,24 +52,23 @@ export const cessna172 = {
   },
 
   engine: {
-    maxPower: 134200,            // W (180 hp)
-    ratedRps: 45,                // 2,700 rpm
-    propDiameter: 1.93,          // m
-    inertia: 1.6,                // kg m^2
+    maxPower: 134200,
+    ratedRps: 45,
+    propDiameter: 1.93,
+    inertia: 1.6,
     idleThrottle: 0.07,
-    frictionTorque: 40,          // N m
+    frictionTorque: 40,
     CT: [0.095, 0.0030, -0.0905],
     CP: [0.059, 0.01005, -0.0383],
   },
 
-  // Swap in a downloaded model here (see models/README.md).
   model: {
     url: 'models/c172-standin.glb',
     scale: 1,
-    headingOffsetDeg: 0,         // rotate if the model faces the wrong way
-    offset: [0, 0, 0],           // metres forward, left, up
+    headingOffsetDeg: 0,
+    offset: [0, 0, 0],
     propellerNode: 'propeller',
-    credit: '',                  // e.g. 'Cessna model by AUTHOR (CC BY 4.0)'
+    credit: '',
   },
 
   chaseCamera: { distance: 22, height: 5 },
