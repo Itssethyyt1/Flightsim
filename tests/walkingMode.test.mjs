@@ -11,7 +11,7 @@ function fixture() {
   const buttonListeners = {};
   const button = { addEventListener: (name, fn) => { buttonListeners[name] = fn; } };
   const hint = { textContent: '' };
-  const root = { hidden: true, querySelector: (selector) => selector === '[data-walk-exit]' ? button : hint };
+  const root = { hidden: true, querySelector: (selector) => selector === '[data-walk-exit]' ? button : hint, querySelectorAll: () => [] };
   const cameraCalls = [];
   const viewer = { canvas, camera: { setView: (view) => cameraCalls.push(view) } };
   let exited = false;
