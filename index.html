@@ -18,7 +18,7 @@
   <aside id="navigation-map" class="panel" hidden aria-live="polite"></aside>
   <aside id="help" class="panel"></aside>
 
-  <nav id="settings" class="panel">
+  <nav id="settings" class="panel" hidden>
     <label>Time <input id="time" type="range" min="0" max="23.99" step="0.05" value="12"> <output id="time-label">12:00</output></label>
     <label>Aircraft appearance (visual only)
       <select id="aircraft-model" aria-label="Aircraft 3D model">
@@ -44,9 +44,8 @@
     <small id="model-status"></small>
   </nav>
 
-  <section id="walking-mode" hidden aria-label="Walking mode"><div class="walk-topline">ON FOOT · AIRSIDE</div><p class="walk-hint">WASD / arrows to walk · drag to look</p><div class="walk-pad" aria-label="Touch walking controls"><button type="button" data-walk-key="KeyW" aria-label="Walk forward">▲</button><div><button type="button" data-walk-key="KeyA" aria-label="Walk left">◀</button><button type="button" data-walk-key="KeyS" aria-label="Walk backwards">▼</button><button type="button" data-walk-key="KeyD" aria-label="Walk right">▶</button></div></div><button type="button" data-walk-exit>Return to aircraft</button></section>
-  <button id="walk-enter" type="button" disabled>Walk around (E)</button>
-  <button id="toggle-cockpit" class="cockpit-toggle" type="button" aria-pressed="false">Cockpit view</button>
+  <section id="walking-mode" hidden aria-label="Walking mode"><div class="walk-topline">ON FOOT · AIRSIDE</div><p class="walk-hint">WASD / arrows to walk · drag to look · E to return</p><div class="walk-pad" aria-label="Touch walking controls"><button type="button" data-walk-key="KeyW" aria-label="Walk forward">▲</button><div><button type="button" data-walk-key="KeyA" aria-label="Walk left">◀</button><button type="button" data-walk-key="KeyS" aria-label="Walk backwards">▼</button><button type="button" data-walk-key="KeyD" aria-label="Walk right">▶</button></div></div><button type="button" data-walk-exit>Return to aircraft</button></section>
+  <button id="walk-enter" type="button" disabled hidden>Walk around (E)</button>
   <div id="cockpit-panel" hidden></div>
   <div id="stall-warning" hidden>STALL</div>
   <div id="message" class="panel" hidden><strong></strong><span></span></div>
