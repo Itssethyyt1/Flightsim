@@ -24,3 +24,19 @@ test('calm wind has zero speed and a stable direction', () => {
 test('direction wraps around 360 degrees', () => {
   assert.deepEqual(windFrom(360, 10), windFrom(0, 10));
 });
+
+ 
+import { windComponents } from '../js/world/weather.js';
+
+test('wind components identify headwind and crosswind relative to heading', () => {
+  const northHeadwind = windComponents(windFrom(0, 20), 0);
+  assert.ok(Math.abs(northHeadwind.headwindKt - 20) < 1e-8);
+  assert.ok(Math.abs(northHeadwind.crosswindKt) < 1e-8);
+
+  const eastCrosswind = windComponents(windFrom(90, 15), 0);
+  assert.ok(Math.abs(eastCrosswind.headwindKt) < 1e-8);
+  assert.ok(Math.abs(eastCrosswind.crosswindKt - 15) < 1e-8);
+
+  const tailwind = windComponents(windFrom(180, 12), 0);
+  assert.ok(Math.abs(tailwind.headwindKt + 12) < 1e-8);
+});
