@@ -140,11 +140,12 @@ async function main() {
       }
       const previousModel = model;
       model = loaded;
-      modelName = choice.name;
+      modelName = loaded.notice ? 'Cessna 172S' : choice.name;
       if (previousModel.primitive) viewer.scene.primitives.remove(previousModel.primitive);
-      chase = createChaseCamera(choice.camera);
+      chase = createChaseCamera(loaded.notice ? visualAircraft.c172.camera : choice.camera);
+      if (loaded.notice) aircraftPicker.value = 'c172';
       modelStatus.textContent = loaded.notice
-        ? `${choice.name}: ${loaded.notice}`
+        ? `${choice.name} unavailable; using the Cessna fallback. ${loaded.notice}`
         : choice.url
           ? `${choice.name} model loaded. Flight physics still use the Cessna 172 model for now.`
           : 'Cessna 172 flight model ready.';
