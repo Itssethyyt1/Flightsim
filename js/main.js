@@ -58,8 +58,6 @@ async function main() {
   let cockpit = false;
   const walkButton = document.getElementById('walk-enter');
   const walkingMode = createWalkingMode(viewer, document.getElementById('walking-mode'), aircraft, () => {
-    walkButton.textContent = 'Walk around (E)';
-    walkButton.hidden = false;
     placeCamera(0);
     showMessage('Back in the aircraft', 'Press Space to continue flying.');
   });
