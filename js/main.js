@@ -22,6 +22,7 @@ import { createControlsHelp } from './ui/controlsHelp.js';
 import { createSettingsBar, savedScenery, savedQuality } from './ui/settingsBar.js';
 import { createFlightPlanner } from './ui/flightPlanner.js';
 import { createFlightInfo } from './ui/flightInfo.js';
+import { createHud } from './ui/hud.js';
 import { showMessage, hideMessage, setStatus, showError } from './ui/messages.js';
 
 const KT = 0.514444;
@@ -57,6 +58,7 @@ async function main() {
   let chase = createChaseCamera(aircraft.chaseCamera);
   const stepper = createFixedStepper(1 / PHYSICS_HZ);
   const readout = createReadout(document.getElementById('readout'));
+  const hud = createHud(document.getElementById('flight-hud'));
   const help = createControlsHelp(document.getElementById('help'), gamepad);
 
   const startHeight = start.altitudeFt * FT + start.geoidOffset;
@@ -187,6 +189,7 @@ async function main() {
     if (event === 'reset') { reset(); paused = true; ready(); }
     if (event === 'help') help.toggle();
     if (event === 'stats') viewer.scene.debugShowFramesPerSecond = !viewer.scene.debugShowFramesPerSecond;
+    if (event === 'hud') hud.toggle();
   }
 
   let last = performance.now();
@@ -222,6 +225,7 @@ async function main() {
     uiTimer -= frameSeconds;
     if (uiTimer > 0) return;
     uiTimer = 0.1;
+    hud.update(state);
     readout.update(readoutValues(state, controls.state, aircraft, ground.height, start.geoidOffset),
       !paused && !state.crashed && !!state.telemetry?.stallWarning);
     help.update();
