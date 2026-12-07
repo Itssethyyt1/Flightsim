@@ -208,12 +208,12 @@ async function main() {
     if (!paused && !state.crashed) {
       const alpha = stepper.advance(frameSeconds, (dt) => {
         previous = copyPose(state);
-        stepFlight(state, controls.state, aircraft, { windNED, geoidOffset: start.geoidOffset }, dt);
+        stepFlight(state, controls.state, aircraft, { windNED, geoidOffset: start.geoidOffset, groundHeight: ground.height }, dt);
       });
       pose = interpolatePose(previous, state, alpha);
-      if (checkGroundContact(state, ground.height, aircraft)) {
-        showMessage('Crashed', 'Press R to restart. Landings arrive in stage 2.');
-      }
+      const touchdown = checkGroundContact(state, ground.height, aircraft);
+      if (touchdown === 'crash') showMessage('Hard landing', 'Press R to restart. Try a gentler approach.');
+      else if (touchdown === 'landed') showMessage('Landed safely', 'Hold B to brake. Press Space to pause or R to restart.');
     }
 
     model.update(pose, paused || state.crashed ? 0 : state.rps * 2 * Math.PI, frameSeconds);
