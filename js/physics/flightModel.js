@@ -7,16 +7,19 @@ import { computeAero } from './aerodynamics.js';
 import { stepPropEngine } from './propEngine.js';
 import { computeLandingGear } from './landingGear.js';
 import { eulerFromQuat } from './mathUtils.js';
+import { propFuelFlowKgS, consumeFuel } from './fuelSystem.js';
 
 export const STILL_AIR = { windNED: [0, 0, 0] };
 
-export function createState({ lat, lon, height, heading, pitch = 0, speed = 0, rps = 12 }) {
+export function createState({ lat, lon, height, heading, pitch = 0, speed = 0, rps = 12, fuelKg = 144 }) {
   return {
     lat, lon, height,
     velNED: [speed * Math.cos(heading), speed * Math.sin(heading), 0],
     quat: quatFromEuler(heading, pitch, 0),
     omega: [0, 0, 0], // body rates p, q, r (rad/s)
     rps,
+    fuelKg,
+    fuelFlowKgS: 0,
     flapAngle: 0,
     crashed: null,
     landed: false,
@@ -49,9 +52,21 @@ export function stepFlight(state, controls, aircraft, env, dt) {
     flapAngle: state.flapAngle,
     throttle: controls.throttle,
   });
-  const engine = stepPropEngine(aircraft.engine, state.rps, controls.throttle,
-    Math.max(relative[0], 0), air.density, dt);
-  state.rps = engine.rps;
+
+  let engine;
+  if (state.fuelKg > 0) {
+    engine = stepPropEngine(aircraft.engine, state.rps, controls.throttle,
+      Math.max(relative[0], 0), air.density, dt);
+    state.rps = engine.rps;
+    state.fuelFlowKgS = propFuelFlowKgS(aircraft.fuel, controls.throttle, state.rps,
+      aircraft.engine.ratedRps);
+    state.fuelKg = consumeFuel(state.fuelKg, state.fuelFlowKgS, dt);
+  } else {
+    // Fuel starvation stops combustion; the propeller and engine spool down naturally.
+    state.rps *= Math.exp(-Math.max(0, dt) / 4);
+    state.fuelFlowKgS = 0;
+    engine = { thrust: 0 };
+  }
 
   const bodyForce = [aero.force[0] + engine.thrust, aero.force[1], aero.force[2]];
   const gear = computeLandingGear(aircraft, state, env.groundHeight, controls, dt);
@@ -82,6 +97,8 @@ export function stepFlight(state, controls, aircraft, env, dt) {
     loadFactor: -bodyForce[2] / (mass * G),
     thrust: engine.thrust,
     rpm: state.rps * 60,
+    fuelKg: state.fuelKg,
+    fuelFlowKgS: state.fuelFlowKgS,
     stalled: aero.stalled,
     stallWarning: aero.stallWarning,
     CL: aero.CL, CD: aero.CD,
