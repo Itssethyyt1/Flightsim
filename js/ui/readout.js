@@ -17,6 +17,8 @@ export function readoutValues(state, controls, aircraft, groundHeight, geoidOffs
     'Above ground': groundHeight === null ? '—' : `${Math.max((state.height - groundHeight - aircraft.geometry.groundClearance) * FT, 0).toFixed(0)} ft`,
     'Vertical speed': `${(Math.round(t.verticalSpeed * FT * 6) * 10).toFixed(0)} ft/min`,
     'Heading': `${String((Math.round(heading * RAD) + 360) % 360).padStart(3, '0')}°`,
+    'Headwind / tailwind': `${Math.abs(t.headwindKt ?? 0).toFixed(0)} kt ${(t.headwindKt ?? 0) >= 0 ? 'HEAD' : 'TAIL'}`,
+    'Crosswind': `${Math.abs(t.crosswindKt ?? 0).toFixed(0)} kt ${(t.crosswindKt ?? 0) >= 0 ? 'FROM RIGHT' : 'FROM LEFT'}`,
     'Pitch / bank': `${(pitch * RAD).toFixed(0)}° / ${(roll * RAD).toFixed(0)}°`,
     'Throttle': `${(controls.throttle * 100).toFixed(0)} %`,
     'RPM': `${(Math.round(t.rpm / 10) * 10).toFixed(0)}`,

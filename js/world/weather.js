@@ -16,3 +16,17 @@ export function windDirectionFrom(windNED) {
   if (Math.hypot(windNED[0], windNED[1]) < 1e-6) return 0;
   return (Math.atan2(-windNED[1], -windNED[0]) * 180 / Math.PI + 360) % 360;
 }
+
+ 
+// Resolve wind into pilot-facing components. Positive headwind opposes the
+// aircraft's nose; positive crosswind comes from the aircraft's right.
+export function windComponents(windNED, headingRad) {
+  const north = Number(windNED?.[0]) || 0;
+  const east = Number(windNED?.[1]) || 0;
+  const headwindMps = -(north * Math.cos(headingRad) + east * Math.sin(headingRad));
+  const crosswindMps = -east * Math.cos(headingRad) + north * Math.sin(headingRad);
+  return {
+    headwindKt: headwindMps / KNOT_TO_MPS,
+    crosswindKt: crosswindMps / KNOT_TO_MPS,
+  };
+}

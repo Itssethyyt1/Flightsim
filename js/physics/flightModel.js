@@ -8,6 +8,7 @@ import { stepPropEngine } from './propEngine.js';
 import { computeLandingGear } from './landingGear.js';
 import { eulerFromQuat } from './mathUtils.js';
 import { propFuelFlowKgS, consumeFuel } from './fuelSystem.js';
+import { windComponents } from '../world/weather.js';
 
 export const STILL_AIR = { windNED: [0, 0, 0] };
 
@@ -87,11 +88,15 @@ export function stepFlight(state, controls, aircraft, env, dt) {
   const dq = quatMultiply(state.quat, [0, ...state.omega]);
   state.quat = quatNormalize(state.quat.map((v, i) => v + 0.5 * dq[i] * dt));
 
+  // Wind components are reported relative to the aircraft's current heading.
+  const wind = windComponents(env.windNED, eulerFromQuat(state.quat).heading);
+
   // Load factor: what a pilot feels along the body "up" axis.
   state.telemetry = {
     tas: V,
     cas: V * Math.sqrt(air.density / RHO0),
     groundSpeed: Math.hypot(state.velNED[0], state.velNED[1]),
+    ...wind,
     verticalSpeed: -state.velNED[2],
     alpha, beta,
     loadFactor: -bodyForce[2] / (mass * G),
