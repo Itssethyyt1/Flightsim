@@ -1,4 +1,4 @@
-// Offers generated airline routes. Players choose a route card rather than arbitrary map points.
+// Curated real-world airport pairs. Passenger loads are illustrative estimates, not live airline data.
 const AIRPORTS = [
   { code: 'BHX', name: 'Birmingham', country: 'United Kingdom', lat: 52.4539, lon: -1.7480 },
   { code: 'LHR', name: 'London Heathrow', country: 'United Kingdom', lat: 51.4700, lon: -0.4543 },
@@ -28,6 +28,15 @@ const AIRPORTS = [
   { code: 'AKL', name: 'Auckland', country: 'New Zealand', lat: -37.0082, lon: 174.7850 },
   { code: 'JNB', name: 'Johannesburg', country: 'South Africa', lat: -26.1337, lon: 28.2420 },
   { code: 'CAI', name: 'Cairo', country: 'Egypt', lat: 30.1219, lon: 31.4056 },
+];
+
+const ROUTE_PAIRS = [
+  ['BHX','AMS'], ['BHX','CDG'], ['BHX','DUB'], ['BHX','EDI'],
+  ['MAN','AMS'], ['MAN','CDG'], ['MAN','EDI'], ['MAN','LHR'],
+  ['LHR','AMS'], ['LHR','CDG'], ['LHR','FRA'], ['LHR','FCO'], ['LHR','MAD'],
+  ['LHR','JFK'], ['LHR','DXB'], ['LHR','DOH'], ['LHR','SIN'], ['LHR','HND'],
+  ['AMS','JFK'], ['AMS','FRA'], ['CDG','JFK'], ['FRA','DXB'], ['DXB','SIN'],
+  ['SIN','SYD'], ['HND','ICN'], ['JFK','LAX'], ['JFK','MIA'], ['YYZ','JFK'],
 ];
 
 function element(tag, className, text) {
@@ -155,20 +164,17 @@ export function createFlightPlanner(viewer) {
   }
 
   function refreshRoutes() {
-    const pool = [...AIRPORTS];
-    const next = [];
-    while (next.length < 7 && pool.length > 1) {
-      const fromIndex = Math.floor(Math.random() * pool.length);
-      const [from] = pool.splice(fromIndex, 1);
-      const toIndex = Math.floor(Math.random() * pool.length);
-      const [to] = pool.splice(toIndex, 1);
+    const shuffled = [...ROUTE_PAIRS].sort(() => Math.random() - 0.5);
+    const next = shuffled.slice(0, 7).map(([fromCode, toCode], index) => {
+      const from = AIRPORTS.find((airport) => airport.code === fromCode);
+      const to = AIRPORTS.find((airport) => airport.code === toCode);
       const distance = distanceNm(from, to);
-      next.push({
-        id: `${from.code}-${to.code}-${Date.now()}-${next.length}`,
+      return {
+        id: `${from.code}-${to.code}-${Date.now()}-${index}`,
         from, to, distance,
         passengers: Math.max(18, Math.min(189, Math.round(35 + Math.random() * 154))),
-      });
-    }
+      };
+    });
     routes = next;
     selected = null;
     clearMapRoute();
@@ -195,6 +201,8 @@ export function createFlightPlanner(viewer) {
     url.searchParams.set('toName', selected.to.name);
     url.searchParams.set('passengers', String(selected.passengers));
     url.searchParams.set('distance', selected.distance.toFixed(1));
+    url.searchParams.set('destLat', selected.to.lat.toFixed(6));
+    url.searchParams.set('destLon', selected.to.lon.toFixed(6));
     location.href = url.toString();
   });
   $('.planner-close').addEventListener('click', () => panel.classList.toggle('collapsed'));
