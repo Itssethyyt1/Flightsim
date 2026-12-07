@@ -1,12 +1,12 @@
-// Creates the Cesium viewer with sky, atmosphere and sun. Credits stay on screen.
+// Creates the Cesium globe without requiring a Cesium ion account or token.
 /* global Cesium */
 export function createViewer(container) {
   const viewer = new Cesium.Viewer(container, {
-    // No globe under Google's tiles; the satellite fallback creates one if needed.
-    globe: false,
+    globe: true,
     baseLayer: false,
+    terrainProvider: new Cesium.EllipsoidTerrainProvider(),
     baseLayerPicker: false,
-    geocoder: false, // Google tiles may only be paired with Google's geocoder, so none is used
+    geocoder: false,
     timeline: false,
     animation: false,
     homeButton: false,
@@ -21,9 +21,11 @@ export function createViewer(container) {
   scene.skyAtmosphere ??= new Cesium.SkyAtmosphere();
   scene.sun ??= new Cesium.Sun();
   scene.moon ??= new Cesium.Moon();
-  scene.atmosphere.dynamicLighting = Cesium.DynamicAtmosphereLightingType.SUNLIGHT; // sky follows the sun
+  scene.atmosphere.dynamicLighting = Cesium.DynamicAtmosphereLightingType.SUNLIGHT;
   scene.fog.enabled = true;
-  // The chase camera drives the view and keeps itself above the ground.
+  scene.globe.enableLighting = true;
+  scene.globe.dynamicAtmosphereLightingFromSun = true;
+  scene.globe.depthTestAgainstTerrain = true;
   scene.screenSpaceCameraController.enableInputs = false;
   scene.screenSpaceCameraController.enableCollisionDetection = false;
   viewer.clock.multiplier = 1;
