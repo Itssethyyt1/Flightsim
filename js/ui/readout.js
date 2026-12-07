@@ -1,5 +1,6 @@
-// Temporary flight instruments (the full HUD arrives in stage 3).
+// Flight instruments and system readouts.
 import { eulerFromQuat, RAD } from '../physics/mathUtils.js';
+import { fuelLitres, fuelEnduranceMinutes } from '../physics/fuelSystem.js';
 
 const KT = 1.943844;
 const FT = 3.28084;
@@ -7,6 +8,9 @@ const FT = 3.28084;
 export function readoutValues(state, controls, aircraft, groundHeight, geoidOffset) {
   const t = state.telemetry ?? { cas: 0, verticalSpeed: 0, rpm: 0, loadFactor: 1 };
   const { heading, pitch, roll } = eulerFromQuat(state.quat);
+  const capacity = aircraft.fuel?.usableKg ?? 144;
+  const litres = fuelLitres(state.fuelKg ?? capacity, aircraft.fuel?.densityKgL ?? 0.72);
+  const endurance = fuelEnduranceMinutes(state.fuelKg ?? capacity, state.fuelFlowKgS ?? 0);
   return {
     'Airspeed': `${(t.cas * KT).toFixed(0)} kt`,
     'Altitude': `${((state.height - geoidOffset) * FT).toFixed(0)} ft`,
@@ -16,6 +20,8 @@ export function readoutValues(state, controls, aircraft, groundHeight, geoidOffs
     'Pitch / bank': `${(pitch * RAD).toFixed(0)}° / ${(roll * RAD).toFixed(0)}°`,
     'Throttle': `${(controls.throttle * 100).toFixed(0)} %`,
     'RPM': `${(Math.round(t.rpm / 10) * 10).toFixed(0)}`,
+    'Fuel': `${litres.toFixed(0)} L / ${fuelLitres(capacity, aircraft.fuel?.densityKgL ?? 0.72).toFixed(0)} L`,
+    'Fuel endurance': Number.isFinite(endurance) ? `${Math.floor(endurance / 60)}h ${Math.floor(endurance % 60)}m` : '—',
     'Flaps': `${aircraft.flaps.angles[controls.flapIndex]}°`,
     'Ground status': state.landed ? 'LANDED' : t.gearContact ? 'GEAR CONTACT' : 'AIRBORNE',
     'Wheel brakes': `${Math.round((controls.brake || 0) * 100)} %`,
