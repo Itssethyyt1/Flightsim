@@ -13,6 +13,7 @@ export const CONTROLS = [
   ['Mouse wheel', 'Camera distance'],
   ['I', 'Frame rate'],
   ['U', 'Show / hide flight display'],
+  ['C', 'Cockpit / external view'],
   ['H', 'Show / hide this list'],
 ];
 

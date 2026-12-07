@@ -1,5 +1,12 @@
 html, body, #cesiumContainer { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #000; }
-body { font: 13px/1.4 system-ui, sans-serif; color: #eef2f6; }
+body { font: 13px/1.4 system-ui, sans-serif; color: #e6e8e2; }
+.panel { background: rgba(22,26,24,.94); border: 1px solid #505852; border-radius: 3px; box-shadow: none; }
+.flight-planner { background: rgba(22,26,24,.97); border: 1px solid #59615b; box-shadow: none; border-radius: 3px; }
+.flight-planner button, .route-card { border-radius: 2px; border-color: #626a63; background: #303733; }
+.route-card:hover, .route-card.selected { border-color: #b5c0b5; background: #414a43; }
+#flight-info { background: rgba(22,26,24,.97); border: 1px solid #59615b; border-radius: 3px; box-shadow: none; backdrop-filter: none; }
+#flight-info .flight-info-kicker { color: #c4d0b8; }
+#flight-hud { border-radius: 3px; border-color: #69716a; }
 [hidden] { display: none !important; }
 .panel { position: absolute; z-index: 10; box-sizing: border-box; margin: 0; background: rgba(10, 16, 24, 0.68); border-radius: 8px; padding: 10px 12px; }
 
@@ -93,3 +100,34 @@ body { font: 13px/1.4 system-ui, sans-serif; color: #eef2f6; }
 /* Compact primary flight display */
 #flight-hud { position:absolute; z-index:9; right:12px; bottom:62px; width:min(360px, calc(100vw - 24px)); height:auto; padding:0; border:1px solid rgba(180,220,255,.3); border-radius:10px; pointer-events:none; }
 @media (max-width:700px) { #flight-hud { width:260px; right:8px; bottom:110px; } }
+
+
+/* Cessna pilot view: restrained, functional instrument panel rather than a mock 3D cabin. */
+#cockpit-panel { position:absolute; inset:0; z-index:8; pointer-events:none; }
+.cockpit-windscreen-edge { position:absolute; left:4%; right:4%; top:0; height:9%; border-bottom:7px solid rgba(22,25,25,.92); border-radius:0 0 48% 48%; box-shadow:0 7px 12px rgba(0,0,0,.45); }
+.cockpit-dashboard { position:absolute; left:0; right:0; bottom:0; min-height:225px; padding:20px 3vw 12px; background:linear-gradient(180deg,#252a2a 0%,#151919 18%,#090d0e 100%); border-top:5px solid #454a47; box-shadow:0 -12px 28px rgba(0,0,0,.55); }
+.cockpit-glare-shield { position:absolute; left:0; right:0; top:-17px; height:22px; background:linear-gradient(#111615,#343936); border-radius:50% 50% 0 0 / 80% 80% 0 0; }
+.cockpit-instruments { display:flex; align-items:center; justify-content:center; gap:clamp(7px,1.5vw,22px); flex-wrap:wrap; max-width:1100px; margin:0 auto; }
+.cockpit-gauge { width:clamp(68px,9vw,104px); aspect-ratio:1; border-radius:50%; padding:5px; background:linear-gradient(145deg,#777d78,#1a1e1d 38%,#080a0a 70%,#6d726d); box-shadow:0 3px 8px #000, inset 0 0 0 2px #080a0a; }
+.gauge-face { position:relative; width:100%; height:100%; overflow:hidden; border-radius:50%; background:radial-gradient(circle at 50% 40%,#252b2c,#080b0c 75%); border:2px solid #b5b8ae; box-sizing:border-box; text-align:center; }
+.gauge-top { position:absolute; top:10%; left:0; right:0; color:#e5e7df; font:700 clamp(6px,.75vw,9px)/1 sans-serif; letter-spacing:.07em; }
+.gauge-value { position:absolute; top:43%; left:0; right:0; color:#f1f0e8; font:700 clamp(13px,1.8vw,19px)/1 monospace; }
+.gauge-unit { position:absolute; top:62%; left:0; right:0; color:#aeb5b0; font:600 clamp(5px,.65vw,8px)/1 sans-serif; letter-spacing:.08em; }
+.gauge-needle { position:absolute; left:calc(50% - 1px); top:22%; width:2px; height:31%; background:#d9d6c8; transform-origin:50% 90%; transform:rotate(-135deg); box-shadow:0 0 2px #000; }
+.gauge-hub { position:absolute; width:7px; height:7px; border-radius:50%; left:calc(50% - 3.5px); top:49%; background:#b8bcb6; border:1px solid #222; }
+.attitude-window { position:absolute; left:17%; right:17%; top:28%; bottom:16%; overflow:hidden; border-radius:50%; border:2px solid #aeb5b0; background:#171b1b; }
+.attitude-ball { position:absolute; inset:-35%; background:linear-gradient(to bottom,#3f87b0 0 50%,#7b583d 50% 100%); transform-origin:center; }
+.attitude-ball span { position:absolute; top:50%; left:0; right:0; border-top:2px solid white; }
+.attitude-aircraft { position:absolute; top:53%; left:0; right:0; color:#f5d36b; font:700 13px monospace; }
+.cockpit-lower-strip { display:flex; justify-content:space-between; max-width:1100px; margin:10px auto 0; color:#9ba39c; font:600 9px/1.2 monospace; letter-spacing:.12em; }
+.cockpit-status { color:#d4d0a1; }
+.cockpit-hint { position:absolute; top:12px; right:14px; padding:5px 8px; border-radius:3px; background:rgba(0,0,0,.45); color:#d5d8d4; font:11px sans-serif; }
+@media(max-width:650px) {
+  .cockpit-dashboard { min-height:190px; padding:15px 8px 9px; }
+  .cockpit-instruments { gap:5px; }
+  .cockpit-gauge { width:clamp(57px,17vw,78px); padding:3px; }
+  .cockpit-lower-strip { font-size:7px; letter-spacing:.04em; }
+}
+
+.cockpit-toggle { position:absolute; z-index:14; top:12px; right:14px; padding:8px 12px; border:1px solid #9ba49d; border-radius:2px; color:#f0f1e9; background:#202725; font:600 12px/1.2 system-ui,sans-serif; cursor:pointer; }
+.cockpit-toggle:hover { background:#35403b; }

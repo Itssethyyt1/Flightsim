@@ -12,6 +12,7 @@ import { createKeyboard } from './input/keyboard.js';
 import { createGamepad } from './input/gamepad.js';
 import { createControls } from './input/controls.js';
 import { createChaseCamera } from './camera/chaseCamera.js';
+import { cockpitCameraView } from './camera/cockpitCamera.js';
 import { createViewer, setClock, clockDate } from './world/viewer.js';
 import { loadScenery, isTokenError } from './world/scenery.js';
 import { createGroundSampler } from './world/groundHeight.js';
@@ -23,6 +24,7 @@ import { createSettingsBar, savedScenery, savedQuality } from './ui/settingsBar.
 import { createFlightPlanner } from './ui/flightPlanner.js';
 import { createFlightInfo } from './ui/flightInfo.js';
 import { createHud } from './ui/hud.js';
+import { createCockpitPanel } from './ui/cockpitPanel.js';
 import { showMessage, hideMessage, setStatus, showError } from './ui/messages.js';
 
 const KT = 0.514444;
@@ -59,6 +61,8 @@ async function main() {
   const stepper = createFixedStepper(1 / PHYSICS_HZ);
   const readout = createReadout(document.getElementById('readout'));
   const hud = createHud(document.getElementById('flight-hud'));
+  const cockpitPanel = createCockpitPanel(document.getElementById('cockpit-panel'), aircraft);
+  let cockpit = false;
   const help = createControlsHelp(document.getElementById('help'), gamepad);
 
   const startHeight = start.altitudeFt * FT + start.geoidOffset;
@@ -84,7 +88,7 @@ async function main() {
   reset();
 
   const placeCamera = (dt) => {
-    const view = chase.update(pose, dt, ground?.height ?? null);
+    const view = cockpit ? cockpitCameraView(pose) : chase.update(pose, dt, ground?.height ?? null);
     viewer.camera.setView({
       destination: new Cesium.Cartesian3(...view.position),
       orientation: {
@@ -147,6 +151,7 @@ async function main() {
       }
       const previousModel = model;
       model = loaded;
+      if (model.primitive) model.primitive.show = !cockpit;
       modelName = loaded.notice ? 'Cessna 172S' : choice.name;
       if (previousModel.primitive) viewer.scene.primitives.remove(previousModel.primitive);
       chase = createChaseCamera(loaded.notice ? visualAircraft.c172.camera : choice.camera);
@@ -170,9 +175,10 @@ async function main() {
   const ready = () => showMessage('Press Space to fly', `${start.name}, ${start.altitudeFt} ft. The scenery sharpens as it loads.`);
   ready();
 
+  document.getElementById('toggle-cockpit').addEventListener('click', () => handle('cockpit'));
   viewer.canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    chase.zoomBy(Math.exp(Math.sign(e.deltaY) * 0.12));
+    if (!cockpit) chase.zoomBy(Math.exp(Math.sign(e.deltaY) * 0.12));
   }, { passive: false });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) togglePause(); });
 
@@ -190,6 +196,19 @@ async function main() {
     if (event === 'help') help.toggle();
     if (event === 'stats') viewer.scene.debugShowFramesPerSecond = !viewer.scene.debugShowFramesPerSecond;
     if (event === 'hud') hud.toggle();
+    if (event === 'cockpit') {
+      cockpit = !cockpit;
+      if (model.primitive) model.primitive.show = !cockpit;
+      cockpitPanel.setVisible(cockpit);
+      document.getElementById('readout').hidden = cockpit;
+      document.getElementById('flight-hud').hidden = cockpit;
+      document.getElementById('settings').hidden = cockpit;
+      document.getElementById('flight-info').hidden = cockpit;
+      const cockpitButton = document.getElementById('toggle-cockpit');
+      cockpitButton.textContent = cockpit ? 'External view' : 'Cockpit view';
+      cockpitButton.setAttribute('aria-pressed', String(cockpit));
+      placeCamera(0);
+    }
   }
 
   let last = performance.now();
@@ -226,6 +245,7 @@ async function main() {
     if (uiTimer > 0) return;
     uiTimer = 0.1;
     hud.update(state);
+    if (cockpit) cockpitPanel.update(state);
     readout.update(readoutValues(state, controls.state, aircraft, ground.height, start.geoidOffset),
       !paused && !state.crashed && !!state.telemetry?.stallWarning);
     help.update();
@@ -235,7 +255,7 @@ async function main() {
   });
 
   // Handy for debugging from the browser console.
-  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery, flightPlanner, flightInfo, get aircraftModel() { return model; } };
+  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery, flightPlanner, flightInfo, get cockpit() { return cockpit; }, get aircraftModel() { return model; } };
 }
 
 main().catch((error) => {
