@@ -102,7 +102,7 @@ export function checkGroundContact(state, groundHeight, aircraft) {
   }
   if (agl > aircraft.geometry.groundClearance || state.landed) return false;
 
-  const sinkRate = Math.max(0, state.telemetry?.verticalSpeed ?? state.velNED[2]);
+  const sinkRate = Math.max(0, state.velNED[2]);
   const groundSpeed = Math.hypot(state.velNED[0], state.velNED[1]);
   const { roll } = eulerFromQuat(state.quat);
   const hardTouchdown = sinkRate > (aircraft.landingGear?.maxTouchdownSinkRate ?? 3.2) ||
