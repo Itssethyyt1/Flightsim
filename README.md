@@ -12,6 +12,7 @@ The `feature/realistic-flight-systems` branch is the next development step. It a
 - A GitHub Pages deployment workflow, so changes merged to `main` publish automatically.
 - Initial Cessna landing-gear geometry plus a standalone suspension/tyre-force module (contact loads, damping, rolling resistance and braking friction). The model is not yet connected to the live flight loop.
 - User-adjustable wind direction and speed (0–40 kt), saved in the browser and passed into the flight model, so crosswind and headwind affect air-relative flight.
+- A primary flight display overlay with an artificial horizon, heading, indicated airspeed, altitude, vertical speed and load factor. Press U to show or hide it.
 
 The turbofan module is currently a tested foundation, not yet connected to a selectable airliner. Aircraft-specific mass, aerodynamic data, engine performance decks, cockpit systems and handling still need implementation and validation before an airliner can be described as realistically flyable.
 
@@ -52,6 +53,7 @@ Then open http://localhost:8000.
 | R | Restart |
 | Mouse wheel | Chase-camera distance |
 | I | Frame-rate counter |
+| U | Show / hide flight display |
 | H | Controls help |
 
 Gamepad and joystick layouts are shown in the in-game controls panel.
@@ -73,7 +75,7 @@ Run tests with Node.js 22 or newer. The GitHub Actions test workflow also runs o
 
 1. Complete and validate ground handling, takeoff, landing, brakes and gear contact.
 2. Connect turbofan models to aircraft-specific flight dynamics and build a first flyable airliner.
-3. Add cockpit instruments, HUD, map and camera modes.
+3. Expand the primary flight display into a full cockpit instrument suite, plus map and camera modes.
 4. Expand airport data, runways, airport surfaces and route operations.
 5. Add weather, wind controls, clouds, sound, autopilot and performance optimisation.
 
