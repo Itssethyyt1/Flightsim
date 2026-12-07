@@ -147,3 +147,11 @@ body { font: 13px/1.4 system-ui, sans-serif; color: #e6e8e2; }
 .nav-data strong { font:700 14px/1.2 ui-monospace,monospace; white-space:nowrap; }
 .nav-guidance { margin-top:7px; padding-top:6px; border-top:1px solid #465048; color:#aeb9af; font-size:9px; line-height:1.35; }
 @media(max-width:700px) { #navigation-map { top:8px; right:8px; width:205px; padding:8px; } .nav-compass { width:88px; } .nav-content { gap:6px; } .nav-data strong { font-size:12px; } }
+
+/* First-person airside walk-around */
+#walk-enter { position:absolute; z-index:14; top:54px; right:14px; padding:8px 12px; border:1px solid #9ba49d; border-radius:2px; color:#f0f1e9; background:#202725; font:600 12px/1.2 system-ui,sans-serif; cursor:pointer; }
+#walk-enter:disabled { opacity:.45; cursor:not-allowed; }
+#walking-mode { position:absolute; inset:0; z-index:13; pointer-events:none; }
+#walking-mode .walk-topline { position:absolute; top:12px; left:50%; transform:translateX(-50%); padding:6px 12px; color:#e7eee8; background:rgba(15,22,18,.82); border:1px solid #788478; font:700 10px monospace; letter-spacing:.15em; }
+#walking-mode .walk-hint { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); margin:0; padding:7px 10px; color:#e7eee8; background:rgba(15,22,18,.82); font:11px system-ui,sans-serif; white-space:nowrap; }
+#walking-mode [data-walk-exit] { position:absolute; top:54px; right:14px; pointer-events:auto; padding:8px 12px; border:1px solid #9ba49d; border-radius:2px; color:#f0f1e9; background:#202725; cursor:pointer; }
