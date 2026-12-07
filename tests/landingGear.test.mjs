@@ -8,10 +8,11 @@ const aircraft = {
   landingGear: {
     rollingResistance: 0.025,
     brakingFriction: 0.75,
+    steeringMoment: 1800,
     legs: [
-      { id: 'nose', position: [1.4, 0, 0.8], wheelRadius: 0.32, maxCompression: 0.18, spring: 80000, damping: 12000, maxNormalForce: 18000, friction: 0.65 },
-      { id: 'left', position: [-0.8, -1.1, 0.7], wheelRadius: 0.34, maxCompression: 0.2, spring: 90000, damping: 14000, maxNormalForce: 26000, friction: 0.7 },
-      { id: 'right', position: [-0.8, 1.1, 0.7], wheelRadius: 0.34, maxCompression: 0.2, spring: 90000, damping: 14000, maxNormalForce: 26000, friction: 0.7 },
+      { id: 'nose', position: [1.4, 0, 0.92], wheelRadius: 0.32, maxCompression: 0.18, spring: 80000, damping: 12000, maxNormalForce: 18000, friction: 0.65 },
+      { id: 'left', position: [-0.8, -1.1, 0.9], wheelRadius: 0.34, maxCompression: 0.2, spring: 90000, damping: 14000, maxNormalForce: 26000, friction: 0.7 },
+      { id: 'right', position: [-0.8, 1.1, 0.9], wheelRadius: 0.34, maxCompression: 0.2, spring: 90000, damping: 14000, maxNormalForce: 26000, friction: 0.7 },
     ],
   },
 };
@@ -49,4 +50,18 @@ test('no ground force is applied when no ground height is available', () => {
   const result = computeLandingGear(aircraft, state(0.8, 20), null);
   assert.equal(result.contact, false);
   assert.deepEqual(result.forceNED, [0, 0, 0]);
+});
+
+test('nose-wheel steering creates a yaw moment while taxiing', () => {
+  const taxiState = state(1.22, 5, 0);
+  const right = computeLandingGear(aircraft, taxiState, 0, { yaw: 1 });
+  const left = computeLandingGear(aircraft, taxiState, 0, { yaw: -1 });
+  assert.ok(right.wheels.some((wheel) => wheel.id === 'nose' && wheel.contact));
+  assert.ok(right.momentBody[2] > 0);
+  assert.ok(left.momentBody[2] < 0);
+});
+
+test('nose-wheel steering is inactive at standstill', () => {
+  const stopped = computeLandingGear(aircraft, state(1.22, 0, 0), 0, { yaw: 1 });
+  assert.equal(stopped.momentBody[2], 0);
 });
