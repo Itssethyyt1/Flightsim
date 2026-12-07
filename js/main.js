@@ -54,7 +54,7 @@ async function main() {
   const keyboard = createKeyboard(window);
   const gamepad = createGamepad();
   const controls = createControls(keyboard, gamepad, aircraft);
-  const chase = createChaseCamera(aircraft.chaseCamera);
+  let chase = createChaseCamera(aircraft.chaseCamera);
   const stepper = createFixedStepper(1 / PHYSICS_HZ);
   const readout = createReadout(document.getElementById('readout'));
   const help = createControlsHelp(document.getElementById('help'), gamepad);
@@ -105,8 +105,39 @@ async function main() {
   scenery.setQuality(savedQuality());
 
   showMessage('Loading…', 'Loading the aircraft.');
-  const model = await loadAircraftModel(viewer, aircraft);
-  document.getElementById('model-status').textContent = model.notice;
+  let model = await loadAircraftModel(viewer, aircraft);
+  const modelStatus = document.getElementById('model-status');
+  const aircraftPicker = document.getElementById('aircraft-model');
+  const visualAircraft = {
+    c172: { name: 'Cessna 172S', url: '', scale: 1, camera: { distance: 22, height: 5 } },
+    a320: { name: 'Airbus A320', url: 'https://raw.githubusercontent.com/amvlab/aircraft-models/main/models/A320_nologo.glb', scale: 1, camera: { distance: 52, height: 13 } },
+    b737: { name: 'Boeing 737', url: 'https://raw.githubusercontent.com/amvlab/aircraft-models/main/models/B737_nologo.glb', scale: 1, camera: { distance: 52, height: 13 } },
+    a350: { name: 'Airbus A350', url: 'https://raw.githubusercontent.com/amvlab/aircraft-models/main/models/A350_nologo.glb', scale: 1, camera: { distance: 76, height: 19 } },
+    a380: { name: 'Airbus A380', url: 'https://raw.githubusercontent.com/amvlab/aircraft-models/main/models/A380_nologo.glb', scale: 1, camera: { distance: 88, height: 22 } },
+    b787: { name: 'Boeing 787', url: 'https://raw.githubusercontent.com/amvlab/aircraft-models/main/models/B787_nologo.glb', scale: 1, camera: { distance: 76, height: 19 } },
+  };
+  let modelLoadId = 0;
+  aircraftPicker.addEventListener('change', async () => {
+    const choice = visualAircraft[aircraftPicker.value] || visualAircraft.c172;
+    const loadId = ++modelLoadId;
+    modelStatus.textContent = `Loading ${choice.name} model…`;
+    if (model.primitive) viewer.scene.primitives.remove(model.primitive);
+    const selectedModel = choice.url ? {
+      ...aircraft,
+      model: { url: choice.url, scale: choice.scale, headingOffsetDeg: 0, offset: [0, 0, 0], propellerNode: '', credit: `${choice.name} model by amvlab, CC BY 4.0 (visual model)` },
+    } : aircraft;
+    const loaded = await loadAircraftModel(viewer, selectedModel);
+    if (loadId !== modelLoadId) {
+      if (loaded.primitive) viewer.scene.primitives.remove(loaded.primitive);
+      return;
+    }
+    model = loaded;
+    chase = createChaseCamera(choice.camera);
+    modelStatus.textContent = choice.url
+      ? `${choice.name} 3D model loaded. Flight physics still use the Cessna 172 model for now.`
+      : loaded.notice;
+  });
+  modelStatus.textContent = 'Cessna 172 flight model ready.';
   ground = createGroundSampler(viewer, scenery, () => (model.primitive ? [model.primitive] : []));
   ground.reset(startGround);
 
@@ -176,7 +207,7 @@ async function main() {
   });
 
   // Handy for debugging from the browser console.
-  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery, flightPlanner, flightInfo };
+  window.sim = { get state() { return state; }, controls: controls.state, viewer, scenery, flightPlanner, flightInfo, get aircraftModel() { return model; } };
 }
 
 main().catch((error) => {
