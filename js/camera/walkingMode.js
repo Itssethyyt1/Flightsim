@@ -7,6 +7,7 @@ export function createWalkingMode(viewer, root, aircraft, onExit) {
   const held = new Set();
   let active = false, heading = 0, pitch = -0.04, dragging = false, lastX = 0, lastY = 0;
   const button = root.querySelector('[data-walk-exit]');
+  const touchButtons = [...root.querySelectorAll('[data-walk-key]')];
   const hint = root.querySelector('.walk-hint');
   const canvas = viewer.canvas;
 
@@ -44,6 +45,14 @@ export function createWalkingMode(viewer, root, aircraft, onExit) {
   canvas.addEventListener('pointerup', pointerUp);
   canvas.addEventListener('pointercancel', pointerUp);
   button.addEventListener('click', leave);
+  for (const touchButton of touchButtons) {
+    const code = touchButton.dataset.walkKey;
+    touchButton.addEventListener('pointerdown', (event) => { if (active) { held.add(code); touchButton.setPointerCapture?.(event.pointerId); event.preventDefault(); } });
+    const releaseTouch = () => held.delete(code);
+    touchButton.addEventListener('pointerup', releaseTouch);
+    touchButton.addEventListener('pointercancel', releaseTouch);
+    touchButton.addEventListener('lostpointercapture', releaseTouch);
+  }
 
   const enter = (pose) => {
     if (active) return false;
