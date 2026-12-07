@@ -70,6 +70,7 @@ export function createFlightPlanner(viewer) {
     <div class="planner-actions"><button class="show-route" type="button" disabled>View route</button><button class="set-departure" type="button" disabled>Start flight</button></div>
     <small class="planner-note">Routes refresh with new destinations and passenger loads. Airport list is a starter network and can be expanded.</small>
   `;
+  panel.classList.add('collapsed');
   document.body.append(panel);
 
   const $ = (selector) => panel.querySelector(selector);
@@ -207,13 +208,10 @@ export function createFlightPlanner(viewer) {
   });
   $('.planner-close').addEventListener('click', () => panel.classList.toggle('collapsed'));
 
-  const toggle = element('button', 'planner-toggle', '✈ Available flights');
-  toggle.type = 'button';
-  toggle.addEventListener('click', () => panel.classList.toggle('collapsed'));
-  document.body.append(toggle);
   refreshRoutes();
   return {
     get selectedRoute() { return selected; },
     refresh: refreshRoutes,
+    toggle() { panel.classList.toggle('collapsed'); },
   };
 }
