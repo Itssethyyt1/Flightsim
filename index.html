@@ -32,12 +32,7 @@
     </label>
     <label>Wind direction <input id="wind-direction" type="range" min="0" max="359" step="1" value="270"> <output id="wind-label">270° / 0 kt</output></label>
     <label>Wind speed <input id="wind-speed" type="range" min="0" max="40" step="1" value="0"></label>
-    <label>Scenery
-      <select id="scenery">
-        <option value="google">Photorealistic 3D</option>
-        <option value="terrain">Satellite terrain</option>
-      </select>
-    </label>
+    <label>World map <output>Global topographic · Open data</output></label>
     <label>Quality
       <select id="quality">
         <option value="low">Low</option>
@@ -45,7 +40,6 @@
         <option value="high">High</option>
       </select>
     </label>
-    <button id="change-token" type="button">Change token</button>
     <small id="scenery-status"></small>
     <small id="model-status"></small>
   </nav>
@@ -57,16 +51,6 @@
   <div id="stall-warning" hidden>STALL</div>
   <div id="message" class="panel" hidden><strong></strong><span></span></div>
   <div id="error" class="panel" hidden></div>
-
-  <div id="token-dialog" hidden>
-    <form class="panel">
-      <h1>Cesium ion token</h1>
-      <p>Sign in at ion.cesium.com, open <b>Access Tokens</b>, and copy a token with the <b>assets:read</b> permission. It is saved only in this browser.</p>
-      <input type="password" autocomplete="off" spellcheck="false" placeholder="Paste your token">
-      <p class="error"></p>
-      <button type="submit">Save and load</button>
-    </form>
-  </div>
 
   <script>
     if (location.protocol === 'file:') {
