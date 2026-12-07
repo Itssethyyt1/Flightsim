@@ -37,6 +37,14 @@ function element(tag, className, text) {
   return node;
 }
 
+function initialBearingDeg(a, b) {
+  const lat1 = a.lat * Math.PI / 180, lat2 = b.lat * Math.PI / 180;
+  const dLon = (b.lon - a.lon) * Math.PI / 180;
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
 function distanceNm(a, b) {
   const start = Cesium.Cartographic.fromDegrees(a.lon, a.lat);
   const end = Cesium.Cartographic.fromDegrees(b.lon, b.lat);
@@ -179,9 +187,14 @@ export function createFlightPlanner(viewer) {
     url.searchParams.set('lat', selected.from.lat.toFixed(5));
     url.searchParams.set('lon', selected.from.lon.toFixed(5));
     url.searchParams.set('alt', '5000');
-    url.searchParams.set('hdg', '90');
+    url.searchParams.set('hdg', initialBearingDeg(selected.from, selected.to).toFixed(1));
     url.searchParams.set('route', `${selected.from.code}-${selected.to.code}`);
+    url.searchParams.set('from', selected.from.code);
+    url.searchParams.set('to', selected.to.code);
+    url.searchParams.set('fromName', selected.from.name);
+    url.searchParams.set('toName', selected.to.name);
     url.searchParams.set('passengers', String(selected.passengers));
+    url.searchParams.set('distance', selected.distance.toFixed(1));
     location.href = url.toString();
   });
   $('.planner-close').addEventListener('click', () => panel.classList.toggle('collapsed'));
