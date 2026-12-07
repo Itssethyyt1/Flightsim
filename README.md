@@ -13,7 +13,7 @@ A browser-based flight simulator built with CesiumJS and Google Photorealistic 3
 - Primary flight display with artificial horizon, heading, indicated airspeed, altitude, vertical speed and load factor. Press **U** to toggle it.
 - Chase camera, time-of-day lighting, scenery quality controls and terrain fallback.
 - Worldwide route board covering 28 curated airports. Passenger counts are generated estimates, not live airline bookings.
-- A320, B737, A350, A380 and B787 visual models. These currently use Cessna flight physics; they are not yet independently flyable airliners.
+- A320, B737, A350, A380 and B787 appearance options. These are external 3D model swaps only; the aircraft still uses Cessna 172 flight physics and is not an independently flyable airliner.
 
 ## Play online
 
